@@ -1,0 +1,5 @@
+{
+  "file": "V4_best.pt",
+  "sha256": "36b88031132473fdb8131be5a342aa449369d1a558fed645079f948f55295a25",
+  "purpose": "Historical trainable V4 initializer; current runtime remains V6."
+}

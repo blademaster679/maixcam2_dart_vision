@@ -166,6 +166,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--seconds", required=True, type=int)
     parser.add_argument("--exposure-us", required=True, type=int)
     parser.add_argument("--gain", required=True, type=int)
+    parser.add_argument("--conversion-gain", choices=("keep", "hcg", "lcg"), default="keep")
     parser.add_argument("--label", required=True)
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--state", required=True, type=Path)
@@ -237,7 +238,7 @@ def draw_screen(screen, image_module, args: argparse.Namespace,
     canvas.draw_string(18, 12, "DART RECORDER", white, 1.35)
     clip_text = f"CLIP {args.clip}"
     canvas.draw_string(max(300, width - 178), 17, clip_text, muted, 0.95)
-    canvas.draw_string(18, 43, "1344x760 | 180 fps | fixed WB", muted, 0.85)
+    canvas.draw_string(18, 43, f"1344x760 | 180 fps | CG: {args.conversion_gain.upper()} | fixed WB", muted, 0.85)
 
     rows = (
         ("TIME", "seconds", "seconds_down", "seconds_value", "seconds_up"),

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>绿灯中心人工标注</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111923;color:#e5edf4;font:15px system-ui,sans-serif}header{padding:12px 18px;background:#1c2b3b;display:flex;gap:18px;align-items:center;flex-wrap:wrap}h1{font-size:19px;margin:0}button,select,input{font:inherit;padding:7px 10px;border:1px solid #567086;border-radius:5px;background:#23364a;color:#fff}button{cursor:pointer}button.primary{background:#176652}button.warn{background:#79511e}button:disabled{opacity:.4;cursor:default}main{display:grid;grid-template-columns:minmax(500px,1fr) 300px;gap:12px;padding:12px}section{min-width:0}#stage{background:#000;border:1px solid #536779;height:calc(100vh - 210px);min-height:390px;width:100%;touch-action:none}aside{background:#1a2837;padding:12px;border-radius:6px}p{line-height:1.6}#task{font-weight:600}#message{color:#ffd88d;min-height:24px;white-space:pre-wrap}#items{max-height:235px;overflow:auto;padding-left:22px}#items li{padding:6px;cursor:pointer}#items li.selected{background:#38536d}small{color:#a9becd}.controls{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}#progress{font-size:13px}kbd{background:#324557;padding:2px 5px;border-radius:3px}label{line-height:2}#reason{width:100%;margin:5px 0}.meta{font-size:13px;color:#b5cddd}svg image{pointer-events:none}footer{padding:0 12px 12px;color:#a9becd}@media(max-width:900px){main{grid-template-columns:1fr}#stage{height:60vh}}
+</style>
+<header><h1>绿灯中心 · 人工审核</h1><label>标注人 <input id="reviewer" placeholder="填写姓名或代号" size="13"></label><span id="progress"></span></header>
+<main><section>
+<div id="task"></div><div id="metadata" class="meta"></div>
+<div class="controls"><button id="prev">上一帧</button><button id="next">下一帧</button><button id="pending">下一个待审核</button><label>跳到 <input id="jump" type="number" min="1" style="width:80px"></label><button id="go">前往</button></div>
+<svg id="stage" xmlns="http://www.w3.org/2000/svg"><image id="photo" x="0" y="0"/><g id="overlay"></g></svg>
+<div class="controls"><select id="mode"><option value="box">① 画目标框</option><option value="center">② 点选所选目标中心</option><option value="distractor">画干扰物框（可选）</option><option value="pan">移动画面</option></select><button id="reset">恢复全图</button><button id="delete">删除选中项</button><button id="clear">清空本帧草稿</button></div>
+<div id="message" role="status" aria-live="polite"></div>
+</section><aside>
+<strong>需要你亲自确认</strong><p>滚轮缩放；选择“移动画面”拖动，或按住 <kbd>Shift</kbd> 拖动。细小灯点请放大后标注。</p>
+<p>先框紧目标发光灯面，再切换到“点中心”，点击灯面几何中心。<b>画框不会自动生成中心。</b> 标注图中所有可确认的目标绿灯。</p>
+<ol id="items"></ol>
+<button id="save" class="primary">保存：本帧有目标</button><p><button id="negative" class="warn">人工确认：整帧无目标</button></p>
+<label>无法可靠判断 / 坏帧原因<input id="reason" placeholder="例如：小灯身份不清、中心不可辨"></label><button id="exclude">排除本帧</button>
+<p><small>橙色干扰物框仅用于裁取负例，不是第二类别。看不清时应排除，不能作为无目标。所有保存操作均记录标注人和图像哈希。</small></p>
+<div id="saved" class="meta"></div></aside></main>
+<footer>标注坐标为原始图像连续像素坐标；程序生成5关键点YOLO标签，仅监督第0点。浏览器保存的是人工审核记录。</footer>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';
+let state,index=0,targets=[],distractors=[],selected=-1,selectedType='target',dirty=false,view,drag=null;
+const clone=o=>JSON.parse(JSON.stringify(o));
+function notice(s){$('message').textContent=s;}
+function task(){return state.tasks[index];}
+function setView(){const svg=$('stage');svg.setAttribute('viewBox',`${view.x} ${view.y} ${view.w} ${view.h}`);}
+function reset(){const r=task();view={x:0,y:0,w:r.width,h:r.height};setView();}
+function point(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('stage').getScreenCTM().inverse());return [Math.max(0,Math.min(task().width,p.x)),Math.max(0,Math.min(task().height,p.y))];}
+function rawPoint(e){const p=new DOMPoint(e.clientX,e.clientY).matrixTransform($('stage').getScreenCTM().inverse());return [p.x,p.y];}
+function element(type,attrs){const n=document.createElementNS(NS,type);for(const [k,v]of Object.entries(attrs))n.setAttribute(k,v);$('overlay').appendChild(n);return n;}
+function draw(){
+ $('overlay').replaceChildren();const items=$('items');items.replaceChildren();
+ function box(b,color,active){element('rect',{x:b[0],y:b[1],width:b[2]-b[0],height:b[3]-b[1],fill:'none',stroke:color,'stroke-width':active?3:1.5,'vector-effect':'non-scaling-stroke','pointer-events':'none'});}
+ targets.forEach((t,i)=>{box(t.bbox,'#4ff0a5',selectedType==='target'&&selected===i);if(t.center){const [x,y]=t.center,r=view.w/120;element('path',{d:`M ${x-r},${y} L ${x+r},${y} M ${x},${y-r} L ${x},${y+r}`,stroke:'#fff','stroke-width':2,'vector-effect':'non-scaling-stroke','pointer-events':'none'});}const li=document.createElement('li');li.textContent=`目标 ${i+1}：${t.center?'中心已点选':'还需点中心'}`;li.className=selectedType==='target'&&selected===i?'selected':'';li.onclick=()=>{selected=i;selectedType='target';$('mode').value='center';draw();};items.appendChild(li);});
+ distractors.forEach((b,i)=>{box(b,'#ffba5d',selectedType==='distractor'&&selected===i);const li=document.createElement('li');li.textContent=`干扰物 ${i+1}`;li.onclick=()=>{selected=i;selectedType='distractor';draw();};items.appendChild(li);});
+ if(drag&&drag.mode!=='pan'&&drag.current)box([Math.min(drag.start[0],drag.current[0]),Math.min(drag.start[1],drag.current[1]),Math.max(drag.start[0],drag.current[0]),Math.max(drag.start[1],drag.current[1])],'#ffed82',true);
+}
+function progress(){const s=state.summary;$('progress').textContent=`共 ${s.total} 帧 · 已审核 ${s.approved} · 排除 ${s.excluded} · 待审核 ${s.pending}`;}
+function show(next){
+ if(dirty&&!confirm('本帧草稿尚未保存，确定切换？'))return;
+ index=Math.max(0,Math.min(state.tasks.length-1,next));const r=task(),saved=state.reviews[r.id];targets=clone(saved?.targets||[]);distractors=clone(saved?.distractors||[]);dirty=false;selected=targets.length?0:-1;selectedType='target';
+ $('task').textContent=`${index+1}/${state.tasks.length} · ${r.id}`;$('metadata').textContent=`${r.split} · 曝光 ${r.exposure_us}μs · 原始帧 ${r.frame} · 名义时间 ${r.time_s.toFixed(3)}s`;
+ $('photo').setAttribute('href','/frame/'+encodeURIComponent(r.id));$('photo').setAttribute('width',r.width);$('photo').setAttribute('height',r.height);$('jump').value=index+1;
+ $('reason').value=saved?.reason||'';$('saved').textContent=saved?`已保存：${saved.status==='excluded'?'排除':saved.kind==='negative'?'无目标':'有目标'}；标注人 ${saved.reviewer}`:'本帧尚未审核';reset();draw();notice('');
+}
+async function persist(kind){
+ const reviewer=$('reviewer').value.trim();if(!reviewer)return notice('请先填写标注人。');localStorage.setItem('green_reviewer',reviewer);
+ if(kind==='positive'&&(!targets.length||targets.some(t=>!t.center)))return notice('每个目标都需要人工框和人工点选中心。');
+ if(kind==='negative'&&!confirm('你已查看本帧，确认整帧没有任何目标绿灯？无法判断时应选择排除。'))return;
+ if(kind==='negative'&&targets.length)return notice('本帧仍有目标框，请先删除或选择保存有目标。');
+ const reason=$('reason').value.trim();if(kind==='excluded'&&!reason)return notice('请填写排除原因。');
+ const value={id:task().id,origin:'human_browser_ui',reviewer,status:kind==='excluded'?'excluded':'approved',kind:kind==='excluded'?null:kind,targets:clone(targets),distractors:clone(distractors),reason,token:state.token};
+ try{const response=await fetch('/api/review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(value)});const result=await response.json();if(!response.ok)throw Error(result.error);state.reviews[value.id]=value;state.summary=result;dirty=false;progress();$('saved').textContent='已保存：'+(kind==='excluded'?'排除':kind==='negative'?'无目标':'有目标');notice('已保存。可点击下一个待审核继续。');}catch(e){notice(e.message);}
+}
+$('stage').addEventListener('wheel',e=>{e.preventDefault();const [x,y]=rawPoint(e),scale=e.deltaY<0?.8:1.25,newW=Math.max(12,Math.min(task().width*2,view.w*scale)),ratio=newW/view.w;view={x:x-(x-view.x)*ratio,y:y-(y-view.y)*ratio,w:newW,h:view.h*ratio};setView();draw();},{passive:false});
+$('stage').addEventListener('pointerdown',e=>{
+ if(e.button!==0&&e.button!==1)return;e.preventDefault();const mode=e.shiftKey||e.button===1?'pan':$('mode').value,p=point(e);
+ if(mode==='center'){if(selectedType!=='target'||selected<0)return notice('请先选择一个目标框。');const b=targets[selected].bbox;if(p[0]<b[0]||p[0]>b[2]||p[1]<b[1]||p[1]>b[3])return notice('中心应在目标框内。');targets[selected].center=p;dirty=true;draw();return;}
+ drag={mode,start:p,current:p,client:[e.clientX,e.clientY],view:{...view}};$('stage').setPointerCapture(e.pointerId);
+});
+$('stage').addEventListener('pointermove',e=>{if(!drag)return;if(drag.mode==='pan'){const a=$('stage').getBoundingClientRect(),scale=Math.max(drag.view.w/a.width,drag.view.h/a.height);view={...drag.view,x:drag.view.x-(e.clientX-drag.client[0])*scale,y:drag.view.y-(e.clientY-drag.client[1])*scale};setView();}else drag.current=point(e);draw();});
+$('stage').addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;if(d.mode!=='pan'){const p=point(e),b=[Math.min(d.start[0],p[0]),Math.min(d.start[1],p[1]),Math.max(d.start[0],p[0]),Math.max(d.start[1],p[1])];if(b[2]-b[0]>.3&&b[3]-b[1]>.3){if(d.mode==='distractor'){distractors.push(b);selected=distractors.length-1;selectedType='distractor';}else{targets.push({bbox:b,center:null});selected=targets.length-1;selectedType='target';$('mode').value='center';}dirty=true;}}draw();});
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);$('go').onclick=()=>show(Number($('jump').value)-1);$('pending').onclick=()=>{for(let j=1;j<=state.tasks.length;j++){const k=(index+j)%state.tasks.length;if(!state.reviews[state.tasks[k].id])return show(k);}notice('所有帧已处理。请让agent运行status与build检查。');};
+$('reset').onclick=()=>{reset();draw();};$('delete').onclick=()=>{if(selected<0)return;if(selectedType==='target')targets.splice(selected,1);else distractors.splice(selected,1);selected=-1;dirty=true;draw();};$('clear').onclick=()=>{if(confirm('清空本帧草稿？只有再次保存才会更新审核记录。')){targets=[];distractors=[];selected=-1;dirty=true;draw();}};
+$('save').onclick=()=>persist('positive');$('negative').onclick=()=>persist('negative');$('exclude').onclick=()=>persist('excluded');window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
+$('reviewer').value=localStorage.getItem('green_reviewer')||'';
+fetch('/api/state').then(r=>r.json()).then(data=>{state=data;progress();show(Math.max(0,state.tasks.findIndex(t=>!state.reviews[t.id])));}).catch(e=>notice('加载失败：'+e.message));
+</script></html>

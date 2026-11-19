@@ -4,6 +4,7 @@
 #include <cctype>
 #include <cmath>
 #include <fstream>
+#include <iostream>
 #include <sstream>
 #include <stdexcept>
 #include <unordered_map>
@@ -141,8 +142,8 @@ void validate_lab(const std::string &name, const LabThreshold &threshold)
 void validate(const ApplicationConfig &config)
 {
     const auto &h = config.highfps;
-    if (h.green_hz < 1 || h.green_hz > 180 || h.armor_hz < 1 ||
-        h.armor_hz > h.green_hz || h.search_hz < 1 || h.search_hz > h.green_hz ||
+    if (h.green_hz < 1 || h.green_hz > 180 || h.armor_hz < 0 ||
+        h.armor_hz > 180 || h.search_hz < 1 || h.search_hz > h.green_hz ||
         h.motion_hz < 1 || h.motion_hz > h.green_hz) {
         throw std::runtime_error("invalid full180 stage rates");
     }
@@ -289,18 +290,16 @@ void validate(const ApplicationConfig &config)
         config.armor.cache_max_age_ms < 0) {
         throw std::runtime_error("armor geometry settings are invalid");
     }
-    if (config.target_geometry.max_reprojection_error_px <= 0.0F ||
-        config.target_geometry.min_pose_separation_px <= 0.0F ||
-        (config.target_geometry.pose_enabled &&
-         (config.target_geometry.bar_separation_m <= 0.0F ||
-         config.target_geometry.bar_length_m <= 0.0F ||
-         config.target_geometry.green_offset_m <= 0.0F))) {
-        throw std::runtime_error("pose geometry dimensions must be measured before pose is enabled");
+    if (config.target_geometry.pose_enabled) {
+        throw std::runtime_error("lamp-bar pose was removed; target_geometry.pose_enabled must be false");
+    }
+    if (config.npu.enabled && !config.npu.center_only) {
+        throw std::runtime_error("green-only detection requires npu.center_only=true");
     }
     if ((config.npu.input_size != 192 && config.npu.input_size != 256 &&
          config.npu.input_size != 320) ||
         (config.npu.required && !config.npu.enabled) ||
-        config.npu.interval_ms <= 0 ||
+        config.npu.interval_ms < 0 ||
         config.npu.search_candidates <= 0 ||
         config.npu.confidence_threshold < 0.0F ||
         config.npu.confidence_threshold > 1.0F ||
@@ -355,6 +354,7 @@ ApplicationConfig load_application_config(const std::string &path)
     ApplicationConfig config;
     std::string line;
     int line_number = 0;
+    bool legacy_armor_settings = false;
     while (std::getline(input, line)) {
         ++line_number;
         const auto comment = line.find('#');
@@ -378,6 +378,8 @@ ApplicationConfig load_application_config(const std::string &path)
                                      std::to_string(line_number));
         }
 
+        legacy_armor_settings = legacy_armor_settings || key.rfind("armor.", 0) == 0 ||
+            key.rfind("target_geometry.", 0) == 0 || key == "highfps.armor_hz";
         if (key == "camera.width") config.camera.width = parse_int(key, value);
         else if (key == "camera.height") config.camera.height = parse_int(key, value);
         else if (key == "camera.fps") config.camera.fps = parse_int(key, value);
@@ -502,6 +504,7 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "npu.model_path") config.npu.model_path = value;
         else if (key == "npu.input_size") config.npu.input_size = parse_int(key, value);
         else if (key == "npu.interval_ms") config.npu.interval_ms = parse_int(key, value);
+        else if (key == "npu.independent_position") config.npu.independent_position = parse_bool(key, value);
         else if (key == "npu.search_candidates") config.npu.search_candidates = parse_int(key, value);
         else if (key == "npu.confidence_threshold") config.npu.confidence_threshold = parse_float(key, value);
         else if (key == "npu.keypoint_threshold") config.npu.keypoint_threshold = parse_float(key, value);
@@ -545,6 +548,10 @@ ApplicationConfig load_application_config(const std::string &path)
     }
 
     validate(config);
+    if (legacy_armor_settings) {
+        std::cerr << "configuration notice: legacy armor/pose settings have no effect in the green-only pipeline: "
+                  << path << '\n';
+    }
     return config;
 }
 

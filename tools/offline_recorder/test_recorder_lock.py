@@ -48,6 +48,7 @@ class RecorderLockTests(unittest.TestCase):
         (self.app / "show_status.py").write_text("")
         (self.app / "direct_record").write_text(
             "#!/bin/sh\n"
+            "printf '%s\\n' \"$@\" > recorder_args.txt\n"
             "printf x > record.h264\n"
             "printf x > frames.csv\n"
             "printf '{\"exit_code\":0}' > capture.json\n"
@@ -107,7 +108,7 @@ class RecorderLockTests(unittest.TestCase):
         (self.app / "show_status.py").write_text("raise RuntimeError('display must not open')\n")
         result = subprocess.run(
             [str(self.app / "main.sh"), '--headless', '--seconds', '2',
-             '--exposure-us', '800', '--gain', '2048', '--label', 'ssh_test'],
+             '--exposure-us', '800', '--gain', '2048', '--conversion-gain', 'lcg', '--label', 'ssh_test'],
             env=self.environment, text=True, capture_output=True, timeout=10,
         )
         self.assertEqual(0, result.returncode, result.stderr)
@@ -117,7 +118,25 @@ class RecorderLockTests(unittest.TestCase):
         folder = self.data / 'clip_000001_ssh_test'
         context = json.loads((folder / 'record_context.json').read_text())
         self.assertEqual((2, 800, 2048), (context['seconds'], context['requested_exposure_us'], context['requested_gain']))
+        self.assertEqual('lcg', context['requested_conversion_gain'])
+        args = (folder / 'recorder_args.txt').read_text().splitlines()
+        self.assertEqual('lcg', args[args.index('--conversion-gain') + 1])
         self.assertTrue((folder / '.complete').exists())
+
+    def test_invalid_conversion_mode_does_not_allocate_clip(self) -> None:
+        result = subprocess.run([str(self.app / 'main.sh'), '--headless', '--conversion-gain', 'invalid'],
+                                env=self.environment, text=True, capture_output=True, timeout=10)
+        self.assertNotEqual(0, result.returncode)
+        self.assertFalse((self.data / 'next_clip_id').exists())
+        self.assertFalse(list(self.data.glob('clip_*')))
+
+    def test_configured_mode_survives_touchscreen_selection(self) -> None:
+        with (self.app / 'recorder.conf').open('a') as config:
+            config.write('conversion_gain=lcg\n')
+        result = self.run_app()
+        self.assertEqual(0, result.returncode, result.stderr)
+        args = (self.data / 'clip_000001_test' / 'recorder_args.txt').read_text().splitlines()
+        self.assertEqual('lcg', args[args.index('--conversion-gain') + 1])
 
     def test_empty_legacy_directory_is_recovered(self) -> None:
         (self.data / ".recording.lock").mkdir()

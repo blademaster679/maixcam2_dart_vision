@@ -1,0 +1,13 @@
+# Keep source/config hashes stable when this baseline is checked out on Windows.
+*.cpp text eol=lf
+*.hpp text eol=lf
+*.py text eol=lf
+*.sh text eol=lf
+*.conf text eol=lf
+*.mud text eol=lf
+*.json text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+
+# Preserve the byte-exact CRLF SDK adapter used by the verified V1 build.
+main/include/dart/yolo11_float_center.hpp -text -eol whitespace=cr-at-eol

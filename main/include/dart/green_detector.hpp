@@ -27,8 +27,8 @@ enum class GuidanceTrackState {
 
 enum class GuidanceMode {
     LampApproach,
-    Fused,
-    ArmorImpact,
+    Fused,       // Legacy schema value; never emitted by the green-only pipeline.
+    ArmorImpact, // Legacy schema value; never emitted by the green-only pipeline.
 };
 
 enum class ArmorColor {
@@ -84,6 +84,7 @@ struct TargetPose {
     float reprojection_error_px = 0.0F;
 };
 
+// Legacy output schema only. No lamp-bar detector populates this structure.
 struct ArmorDetection {
     bool valid = false;
     ArmorColor color = ArmorColor::Unknown;
@@ -117,11 +118,34 @@ struct GreenLightDetection {
     int missed_frames = 0;
 };
 
+// A confirmed current-image point before TemporalTracker's position update.
+// Pixel validity is not a calibrated bearing or permission to control hardware.
+struct PixelMeasurement {
+    bool valid = false;
+    bool new_measurement = false;
+    bool tracker_confirmed = false;
+    unsigned selected_count = 0;
+    Point2f center;
+    int bbox_x = 0, bbox_y = 0, bbox_w = 0, bbox_h = 0;
+    int source_width = 0, source_height = 0;
+    uint64_t timestamp_us = 0, measurement_age_us = 0;
+    uint64_t source_sequence = 0, source_pts_raw = 0;
+    bool source_metadata_valid = false;
+    bool source_pts_valid = false;
+    bool exposure_timestamp_valid = false;
+    std::string sequence_source = "unavailable";
+    std::string timestamp_source = "detector_input_timestamp_us";
+    float candidate_score = 0.0F, density = 0.0F, appearance_score = 0.0F;
+    bool position_covariance_valid = false;
+    std::array<float, 4> position_covariance_px2{}; // Row-major 2x2, pixel^2.
+    std::string covariance_source = "unavailable from candidate detector";
+};
+
 struct TargetEstimate {
     int schema_version = 2;
     bool angles_valid = true; // legacy path; high-fps uncalibrated path clears this
     uint64_t source_sequence = 0, source_pts_raw = 0, source_received_us = 0;
-    uint64_t armor_source_received_us = 0; // high-fps cached geometry observation
+    uint64_t armor_source_received_us = 0; // Legacy compatibility field, always zero.
     uint64_t application_dropped = 0, upstream_missing = 0;
     uint64_t upstream_duplicate = 0, upstream_reversed = 0;
     bool source_metadata_valid = false;
@@ -137,10 +161,17 @@ struct TargetEstimate {
     float classical_detection_ms = 0.0F;
     bool model_ran = false;
     float model_inference_ms = 0.0F;
+    // Identity cache for source-bound asynchronous high-fps model validation.
+    bool model_confirmed = false;
+    uint64_t model_source_sequence = 0, model_source_received_us = 0;
+    bool position_only_tracking = false, position_measurement_from_model = false;
+    bool position_measurement_fused = false; // Both actual centers from one source image.
+    uint64_t position_source_sequence = 0, position_source_received_us = 0;
 
     GreenLightDetection green;
-    ArmorDetection armor;
-    TargetPose pose;
+    PixelMeasurement pixel_measurement;
+    ArmorDetection armor; // Reserved, always invalid; never a geometric inference.
+    TargetPose pose;      // Reserved, always invalid in the green-only pipeline.
 
     Point2f aim_point;
     std::array<float, 3> line_of_sight_camera{0.0F, 0.0F, 1.0F};
@@ -150,6 +181,16 @@ struct TargetEstimate {
     float pitch_rad = 0.0F;
     float confidence = 0.0F;
 };
+
+// Attach provenance from the same input frame, without relabeling reception as
+// exposure. Invalid measurements remain invalid and receive no fresh identity.
+void stamp_pixel_measurement_source(TargetEstimate &target, uint64_t sequence,
+    uint64_t pts_raw, uint64_t received_us, const std::string &sequence_source,
+    const std::string &timestamp_source, bool pts_valid);
+// Optional external calibration, in the same source pixel coordinates. This
+// validates the matrix, not the empirical quality of the supplied noise model.
+void set_pixel_measurement_covariance(TargetEstimate &target,
+    const std::array<float,4> &covariance_px2, const std::string &model_source);
 
 struct GreenLightCandidateDebug {
     float center_x = 0.0F;
@@ -302,6 +343,7 @@ struct DetectorConfig {
     CameraModel camera_model;
 };
 
+// Parsed for historical config compatibility only; ignored by detection.
 struct ArmorConfig {
     ArmorColor expected_color = ArmorColor::Red;
     float min_color_response = 0.16F;
@@ -333,6 +375,7 @@ struct ArmorConfig {
     int cache_max_age_ms = 50;
 };
 
+// Historical lamp-bar pose settings. pose_enabled=true is explicitly rejected.
 struct TargetGeometryConfig {
     bool pose_enabled = false;
     float bar_separation_m = 0.0F;
@@ -346,10 +389,11 @@ struct NpuConfig {
     bool enabled = false;
     bool required = false;
     // Center-only training leaves the four bar endpoints unsupervised.
-    bool center_only = false;
+    bool center_only = true;
     std::string model_path = "models/dart_target_pose.mud";
     int input_size = 256;
-    int interval_ms = 33;
+    int interval_ms = 33; // 0: submit each eligible observation, bounded latest-job queue.
+    bool independent_position = false; // Native full180 source-time position fusion.
     int search_candidates = 3;
     float confidence_threshold = 0.50F;
     float keypoint_threshold = 0.35F;
@@ -397,7 +441,7 @@ struct DebugSettings {
 
 struct HighFpsScheduleConfig {
     int green_hz = 90;
-    int armor_hz = 60;
+    int armor_hz = 0; // Deprecated, accepted from old files but never scheduled.
     int search_hz = 30;
     int motion_hz = 30;
 };
@@ -525,6 +569,7 @@ public:
                            uint64_t timestamp_us,
                            const MotionPrior *motion_prior);
     // Full-resolution RGB ROI, with all tracker/output coordinates in source pixels.
+    // Trailing scan flags are legacy compatibility arguments and have no effect.
     TargetEstimate process_region(maix::image::Image &roi, const CandidateRoi &region,
                                   int source_width, int source_height,
                                   uint64_t timestamp_us, const MotionPrior *motion = nullptr,
@@ -537,8 +582,15 @@ public:
     void reset();
     const std::vector<GreenLightCandidateDebug> &last_candidates() const;
 
+    // Current RGB-frame candidates only. Uses a fresh local collector, without
+    // advancing or consulting this instance's tracker, candidate hypotheses,
+    // output cache, confirmation history, NPU or armor path. No candidate is
+    // selected or control-qualified; the caller owns association and timestamps.
+    std::vector<GreenLightCandidateDebug>
+    detect_candidates(maix::image::Image &frame) const;
+
 private:
-    bool region_active_ = false, region_force_armor_ = false, region_run_armor_ = true;
+    bool region_active_ = false;
     CandidateRoi region_{};
     int source_width_ = 0, source_height_ = 0;
     struct Candidate;
@@ -557,8 +609,6 @@ private:
     };
 
     DetectorConfig config_;
-    ArmorConfig armor_config_;
-    TargetGeometryConfig target_geometry_;
     NpuConfig npu_config_;
     detail::TemporalTracker tracker_;
     std::shared_ptr<TargetPoseValidator> pose_validator_;
@@ -571,15 +621,6 @@ private:
     PoseValidation last_pose_validation_{};
     CandidateRoi last_model_roi_{};
     uint64_t last_output_timestamp_us_ = 0;
-    std::array<float, 2> last_output_angles_{};
-    int armor_pose_hits_ = 0;
-    uint64_t armor_blend_start_us_ = 0;
-    uint64_t last_armor_timestamp_us_ = 0;
-    ArmorDetection last_armor_detection_{};
-    ArmorDetection armor_candidate_detection_{};
-    Point2f armor_candidate_green_center_{};
-    uint64_t armor_candidate_timestamp_us_ = 0;
-    int armor_candidate_hits_ = 0;
     std::size_t search_model_cursor_ = 0;
     uint64_t frame_counter_ = 0;
     uint64_t classical_detection_count_ = 0;

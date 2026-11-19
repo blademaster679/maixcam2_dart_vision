@@ -1,0 +1,79 @@
+[
+  {
+    "clip": 31,
+    "source_sha256": "02a4c621a0b8bc0eb5ab7aacbefa1af0d6c84a4f25e67968e9f69d352ed04c87",
+    "frames": 17987,
+    "exposure_us": 2500,
+    "reported_shutter_us": 2494,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 32,
+    "source_sha256": "eca26aa59c7e351efa0067e8e27005c09e9cabd3a85d504df596bbd68ad467c6",
+    "frames": 10079,
+    "exposure_us": 3000,
+    "reported_shutter_us": 2995,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 33,
+    "source_sha256": "572e5dc2f5c9d215f8ea633ded36132ab19b100f3c0233d4712ab3b355451bce",
+    "frames": 11891,
+    "exposure_us": 2500,
+    "reported_shutter_us": 2494,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 34,
+    "source_sha256": "b1a1110b7880c23e6f186570f6f49518bc778cf938070e62ec93ea6e77b3bbca",
+    "frames": 10515,
+    "exposure_us": 1000,
+    "reported_shutter_us": 996,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 35,
+    "source_sha256": "20c78ed7ea70a7db5284d8827fbca2fddfa3351545214f2984f2a86a599f928a",
+    "frames": 6941,
+    "exposure_us": 1000,
+    "reported_shutter_us": 996,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 36,
+    "source_sha256": "28f136145daebaf40d40e5a37f14fec4183f72deef7d510a39fa42fc058e4bea",
+    "frames": 5505,
+    "exposure_us": 1500,
+    "reported_shutter_us": 1497,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  },
+  {
+    "clip": 37,
+    "source_sha256": "eaf84c22d9b9b831985a3937d715156e41e5d2332cdaf56440ea6107b377ebc9",
+    "frames": 11288,
+    "exposure_us": 1000,
+    "reported_shutter_us": 996,
+    "conversion_gain": "lcg",
+    "analog_gain_raw": 1024,
+    "digital_gain_raw": 1024,
+    "isp_gain_raw": 1024
+  }
+]

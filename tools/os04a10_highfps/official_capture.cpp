@@ -160,7 +160,7 @@ int main(int argc, char **argv) {
     if(!business_config || !nv21 || OS04A10_HFR_WIDTH!=1344 || OS04A10_HFR_FPS!=180 || burst) return 2;
     // Validate before touching the device. No inherited low-resolution calibration.
     auto business_settings=dart::load_application_config(business_config);
-    if(business_settings.npu.enabled || business_settings.target_geometry.pose_enabled ||
+    if(business_settings.target_geometry.pose_enabled ||
        business_settings.camera.width!=1344 || business_settings.camera.height!=760 ||
        business_settings.camera.fps!=180 || business_settings.detector.classical_interval_frames!=1) return 2;
 #endif
@@ -323,7 +323,8 @@ int main(int argc, char **argv) {
 #ifdef DART_BUSINESS_CAPTURE
         apply_vin_camera_settings(business_settings.camera,cam.ptSnsHdl[0]);
         auto lease_stats=std::make_shared<VinLeaseStats>();
-        dart::HighFpsPipeline business(business_settings,business_idle,business_stress);
+        dart::HighFpsPipeline business(business_settings,business_idle,business_stress,
+            dart::PipelineInputSource::Vin,dart::create_yolo_pose_validator(business_settings.npu));
 #endif
         const auto start = now_us();
         const auto measurement_start = start + 2000000;

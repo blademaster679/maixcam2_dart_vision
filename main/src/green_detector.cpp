@@ -1330,17 +1330,21 @@ struct GreenLightDetector::Candidate {
 
 GreenLightDetector::GreenLightDetector(
     const DetectorConfig &config,
-    const ArmorConfig &armor_config,
+    const ArmorConfig & /* legacy_armor_config */,
     const TargetGeometryConfig &target_geometry,
     const NpuConfig &npu_config,
     std::shared_ptr<TargetPoseValidator> pose_validator)
     : config_(config),
-      armor_config_(armor_config),
-      target_geometry_(target_geometry),
       npu_config_(npu_config),
       tracker_(config),
       pose_validator_(std::move(pose_validator))
 {
+    if (target_geometry.pose_enabled) {
+        throw std::invalid_argument("lamp-bar pose was removed; configure geometric inference separately");
+    }
+    if (npu_config_.enabled && !npu_config_.center_only) {
+        throw std::invalid_argument("green-only detection requires npu.center_only=true");
+    }
 }
 
 void GreenLightDetector::reset()
@@ -1354,15 +1358,6 @@ void GreenLightDetector::reset()
     last_pose_validation_ = PoseValidation{};
     last_model_roi_ = CandidateRoi{};
     last_output_timestamp_us_ = 0;
-    last_output_angles_.fill(0.0F);
-    armor_pose_hits_ = 0;
-    armor_blend_start_us_ = 0;
-    last_armor_timestamp_us_ = 0;
-    last_armor_detection_ = ArmorDetection{};
-    armor_candidate_detection_ = ArmorDetection{};
-    armor_candidate_green_center_ = Point2f{};
-    armor_candidate_timestamp_us_ = 0;
-    armor_candidate_hits_ = 0;
     search_model_cursor_ = 0;
     frame_counter_ = 0;
     classical_detection_count_ = 0;
@@ -1373,6 +1368,21 @@ void GreenLightDetector::reset()
 const std::vector<GreenLightCandidateDebug> &GreenLightDetector::last_candidates() const
 {
     return last_candidates_;
+}
+
+std::vector<GreenLightCandidateDebug>
+GreenLightDetector::detect_candidates(maix::image::Image &frame) const
+{
+    GreenLightDetector collector(config_);
+    auto candidates = collector.collect_candidates(frame);
+    std::vector<GreenLightCandidateDebug> result;
+    result.reserve(candidates.size());
+    for (const auto &candidate : candidates) {
+        auto current = candidate.debug;
+        current.selected = false;
+        result.push_back(current);
+    }
+    return result;
 }
 
 std::vector<GreenLightDetector::Candidate>
@@ -2322,7 +2332,7 @@ GreenLightDetection GreenLightDetector::process_green(
         // Cone gating happens in source coordinates after collection.
         local_config.enable_capture_cone = false;
         local_config.integral_peak_statistics = true;
-        GreenLightDetector local(local_config, armor_config_, target_geometry_);
+        GreenLightDetector local(local_config);
         local.tracker_ = tracker_.roi_view(region_.x, region_.y);
         // The adapter is recreated per frame, but full-search cadence belongs
         // to the persistent detector. Leaving this at zero forced a full ROI

@@ -2,7 +2,7 @@
 #include "dart/async_log.hpp"
 #include "dart/target_json.hpp"
 #include "dart/visual_motion.hpp"
-#include "dart/roi_scheduler.hpp"
+#include "dart/highfps_green.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -146,36 +146,63 @@ void invalidate_uncalibrated(TargetEstimate &t) {
     t.line_of_sight_camera={0,0,0}; t.line_of_sight_rate_rad_s={0,0}; t.angular_covariance={0,0};
 }
 TargetEstimate predict_full180_output(const TargetEstimate &source,
-    detail::TemporalTracker tracker,const ApplicationConfig &config,uint64_t now) {
+    detail::TemporalTracker tracker,const ApplicationConfig &config,uint64_t now,const PositionFusion *position) {
     if(now<source.source_received_us) throw std::invalid_argument("output precedes source");
     auto t=source;
-    t.green=tracker.update(nullptr,now,config.detector.camera_model,false);
+    t.pixel_measurement=PixelMeasurement{};
+    if(config.npu.independent_position && !position)
+        throw std::invalid_argument("missing source-time position snapshot");
+    t.green=config.npu.independent_position ? position->estimate(now) : tracker.update(nullptr,now,config.detector.camera_model,false);
     t.timestamp_us=now;t.measurement_age_us=t.green.measurement_age_us;
-    t.valid=t.green.valid;t.predicted=t.green.predicted;
+    const bool identity = !config.npu.enabled || (source.model_confirmed &&
+        source.model_source_received_us && now >= source.model_source_received_us &&
+        now - source.model_source_received_us <= 100000);
+    const bool prediction_fresh = !t.green.predicted ||
+        (t.green.measurement_age_us <= static_cast<uint64_t>(config.detector.control_prediction_max_age_ms)*1000 &&
+         t.green.missed_frames <= config.detector.control_prediction_max_frames);
+    t.model_confirmed=config.npu.enabled && identity;
+    t.valid=t.green.valid && identity && prediction_fresh;t.predicted=t.green.predicted;
     t.classical_detection_ran=false;t.armor_detection_ran=false;t.classical_detection_ms=0;
-    const bool armor_fresh=t.armor.valid && t.armor_source_received_us &&
-        now>=t.armor_source_received_us && now-t.armor_source_received_us<=
-        static_cast<uint64_t>(config.armor.cache_max_age_ms)*1000;
-    t.aim_point={t.green.center_x,t.green.center_y,t.green.valid};
-    if(armor_fresh && source.green.valid && source.aim_point.valid && t.green.valid) {
-        // Preserve the measured fusion offset; predict its common translation
-        // with the lamp. Geometry itself remains explicitly source-time data.
-        t.aim_point.x+=source.aim_point.x-source.green.center_x;
-        t.aim_point.y+=source.aim_point.y-source.green.center_y;
-    } else {
-        t.guidance_mode=GuidanceMode::LampApproach;
-        if(!armor_fresh) t.armor=ArmorDetection{};
-    }
+    t.armor=ArmorDetection{}; t.pose=TargetPose{};
+    t.armor_source_received_us=0;
+    t.model_ran=false; t.model_inference_ms=0;
+    t.guidance_mode=GuidanceMode::LampApproach;
+    t.aim_point={t.green.center_x,t.green.center_y,t.valid};
+    t.confidence=t.valid ? t.green.confidence : 0;
     if(t.green.state==TrackState::Candidate) t.state=GuidanceTrackState::Acquiring;
     else if(t.green.valid) t.state=GuidanceTrackState::Coasting;
     else if(source.state!=GuidanceTrackState::Search)
         t.state=t.measurement_age_us>=500000 ? GuidanceTrackState::Search : GuidanceTrackState::Reacquire;
     invalidate_uncalibrated(t);return t;
 }
-HighFpsPipeline::HighFpsPipeline(const ApplicationConfig &c,bool idle,bool stress,PipelineInputSource source):config_(c),idle_(idle),stress_(stress),input_source_(source) {
+bool PixelMeasurementDelivery::transfer(TargetEstimate &output,
+    const TargetEstimate &source, uint64_t now, bool new_snapshot) {
+    output.pixel_measurement = PixelMeasurement{};
+    const auto &measurement = source.pixel_measurement;
+    if (!new_snapshot || !source.source_metadata_valid || !source.classical_detection_ran ||
+        !measurement.valid || !measurement.new_measurement || !measurement.tracker_confirmed ||
+        measurement.selected_count != 1 || !measurement.center.valid ||
+        !std::isfinite(measurement.center.x) || !std::isfinite(measurement.center.y) ||
+        !measurement.source_metadata_valid || measurement.timestamp_us > now ||
+        measurement.source_sequence != source.source_sequence ||
+        measurement.timestamp_us != source.source_received_us)
+        return false;
+    if (delivered_ && (measurement.source_sequence <= last_sequence_ ||
+                      measurement.timestamp_us <= last_timestamp_))
+        return false;
+    output.pixel_measurement = measurement;
+    output.pixel_measurement.measurement_age_us = now - measurement.timestamp_us;
+    last_sequence_ = measurement.source_sequence;
+    last_timestamp_ = measurement.timestamp_us;
+    delivered_ = true;
+    return true;
+}
+HighFpsPipeline::HighFpsPipeline(const ApplicationConfig &c,bool idle,bool stress,PipelineInputSource source,
+    std::shared_ptr<TargetPoseValidator> validator):config_(c),idle_(idle),stress_(stress),input_source_(source),validator_(std::move(validator)) {
     if(c.camera.width!=1344 || c.camera.height!=760 || c.camera.fps!=180 ||
-       c.npu.enabled || c.target_geometry.pose_enabled || c.detector.classical_interval_frames!=1)
-        throw std::invalid_argument("full180 pipeline requires 1344x760@180, per-observation detector, NPU/pose disabled");
+       c.target_geometry.pose_enabled || c.detector.classical_interval_frames!=1 ||
+       (c.npu.enabled && (!validator_ || !c.npu.center_only || c.npu.input_size!=320)))
+        throw std::invalid_argument("full180 requires native 1344x760@180, per-observation detection and a 320 center-only validator when NPU is enabled");
     vision_=std::thread(&HighFpsPipeline::vision_loop,this);
     try {
         control_=std::thread(&HighFpsPipeline::control_loop,this);
@@ -185,10 +212,25 @@ HighFpsPipeline::HighFpsPipeline(const ApplicationConfig &c,bool idle,bool stres
 }
 HighFpsPipeline::~HighFpsPipeline(){finish();}
 void HighFpsPipeline::submit(std::shared_ptr<Nv21Frame> f) {
-    { std::lock_guard<std::mutex> lock(stats_mutex_);
-      if(!sequence_.received) first_received_=f->metadata.received_us;
-      last_received_=f->metadata.received_us; sequence_.observe(f->metadata); }
-    frames_.publish(std::move(f));
+    const auto &metadata = f->metadata;
+    bool accepted;
+    {
+        std::lock_guard<std::mutex> lock(stats_mutex_);
+        if (!sequence_.received) first_received_ = metadata.received_us;
+        last_received_ = metadata.received_us;
+        sequence_.observe(metadata);
+        accepted = metadata.received_us != 0 &&
+            (!have_accepted_source_ || (metadata.sequence > last_accepted_source_sequence_ &&
+                                       metadata.received_us > last_accepted_received_us_));
+        if (accepted) {
+            have_accepted_source_ = true;
+            last_accepted_source_sequence_ = metadata.sequence;
+            last_accepted_received_us_ = metadata.received_us;
+        } else {
+            ++rejected_source_frames_;
+        }
+    }
+    if (accepted) frames_.publish(std::move(f));
 }
 void HighFpsPipeline::finish() {
     if(finished_) return;
@@ -206,12 +248,15 @@ void HighFpsPipeline::finish() {
         <<"\",\"received\":"<<sequence_.received<<",\"slot_replaced\":"<<fs.replaced
         <<",\"scheduled_skipped\":"<<scheduled_skipped_<<",\"shutdown_discarded\":"<<fs.shutdown_discarded
         <<",\"slot_taken\":"<<fs.taken<<",\"upstream_missing\":"<<sequence_.missing
+        <<",\"rejected_source_frames\":"<<rejected_source_frames_
         <<",\"upstream_duplicate\":"<<sequence_.duplicate<<",\"upstream_reversed\":"<<sequence_.reversed
         <<",\"pts_nonincreasing\":"<<sequence_.pts_reversed<<",\"vision_frames\":"<<vision_count_
-        <<",\"green_detection_calls\":"<<green_count_<<",\"armor_detection_calls\":"<<armor_count_
+        <<",\"green_detection_calls\":"<<green_count_<<",\"armor_detection_calls\":"<<0
+        <<",\"model_submissions\":"<<model_submissions_<<",\"model_completions\":"<<model_completions_
+        <<",\"model_rejected_stale_or_generation\":"<<model_rejected_
         <<",\"control_outputs\":"<<output_count_
         <<",\"requested_green_hz\":"<<config_.highfps.green_hz
-        <<",\"requested_armor_hz\":"<<config_.highfps.armor_hz
+        <<",\"requested_armor_hz\":"<<0
         <<",\"requested_search_hz\":"<<config_.highfps.search_hz
         <<",\"requested_motion_hz\":"<<config_.highfps.motion_hz<<",\"first_received_us\":"<<first_received_
         <<",\"last_received_us\":"<<last_received_<<",\"failed\":"<<(failed_?"true":"false")<<"}\n";
@@ -220,43 +265,26 @@ void HighFpsPipeline::finish() {
 }
 void HighFpsPipeline::vision_loop() {
     try {
-        GreenLightDetector detector(config_.detector,config_.armor,config_.target_geometry,config_.npu);
-        TimestampSchedule measurement(config_.highfps.green_hz), search(config_.highfps.search_hz),
-            motion_schedule(config_.highfps.motion_hz), armor_schedule(config_.highfps.armor_hz);
-        std::vector<Point2f> proposals;
+        HighFpsGreen engine(config_,validator_);
+        FrameMeasurementSchedule measurement(config_.highfps.green_hz,config_.camera.fps);
+        TimestampSchedule motion_schedule(config_.highfps.motion_hz);
+        AsyncLog log("vision.csv"), trace("measurements.jsonl",8*1024*1024), models("models.jsonl");
+        log<<"sequence,pts_raw,received_us,started_us,finished_us,search_ran,search_us,roi_convert_us,detect_us,motion_ran,model_submitted,model_confirmed,valid\n";
         TargetEstimate last;
-        uint64_t armor_source=0;
-        RoiScheduler roi_scheduler(config_.detector,config_.highfps.green_hz);
-        AsyncLog log("vision.csv");
-        log<<"sequence,pts_raw,received_us,started_us,finished_us,search_ran,green_ran,armor_ran,motion_ran,search_us,roi_convert_us,detect_us,motion_us,direct_green,green_us,roi_x,roi_y,roi_width,roi_height,proposal_count,green_state,green_valid,green_predicted,green_x,green_y,green_size,armor_valid,roi_mode,roi_tracker_reset\n";
         while(auto f=frames_.wait()) {
             if(stopped_) break;
             const auto started=monotonic_us();
-            if(idle_ || !measurement.due(f->metadata.received_us)) { ++scheduled_skipped_; continue; }
+            if(idle_ || !measurement.due(f->metadata)) { ++scheduled_skipped_; continue; }
             const auto v=f->map();
-            if(v.width!=1344 || v.height!=760) throw std::runtime_error("unexpected business source dimensions");
-            auto prediction=detector.tracker_snapshot(); prediction.predict(f->metadata.received_us);
-            const auto search_start=monotonic_us();
-            const bool scheduled_search=search.due(f->metadata.received_us);
-            const bool full=scheduled_search || roi_scheduler.needs_global_search(f->metadata.received_us,prediction);
-            if(full) proposals=nv21_green_proposals(v);
-            const auto search_end=monotonic_us();
-            const auto selection=roi_scheduler.select(proposals,prediction,f->metadata.received_us,v.width,v.height);
-            if(selection.reset_tracker) detector.reset();
-            const bool tracked=selection.mode==RoiMode::Tracking || selection.mode==RoiMode::Coasting;
-            const auto roi=selection.roi;
-            const auto convert_start=monotonic_us();
-            auto image=nv21_rgb_region(v,roi);
-            const auto convert_end=monotonic_us();
             MotionPrior prior;
             if(auto ready=motion_results_.take()) {
                 if(ready->timestamp_us<=f->metadata.received_us &&
                    f->metadata.received_us-ready->timestamp_us<=50000) prior=*ready;
             }
-            const bool motion_ran=config_.visual_motion.enabled && (tracked || stress_) && motion_schedule.due(f->metadata.received_us);
-            const auto motion_start=monotonic_us();
+            const bool tracked=last.green.valid;
+            const bool motion_ran=config_.visual_motion.enabled &&
+                (!config_.visual_motion.tracking_only || tracked || stress_) && motion_schedule.due(f->metadata.received_us);
             if(motion_ran) {
-                // KLT needs luminance only. Sample Y directly; no full-field color conversion.
                 auto job=std::make_shared<MotionFrame>(); job->timestamp=f->metadata.received_us;
                 job->image=std::make_shared<maix::image::Image>(v.width/8,v.height/8,maix::image::Format::FMT_RGB888);
                 auto *out=static_cast<uint8_t*>(job->image->data());
@@ -266,28 +294,27 @@ void HighFpsPipeline::vision_loop() {
                 }
                 motion_frames_.publish(job);
             }
-            const auto motion_end=monotonic_us();
-            const auto detect_start=monotonic_us();
-            last=detector.process_region(*image,roi,v.width,v.height,f->metadata.received_us,prior.valid?&prior:nullptr,stress_,armor_schedule.due(f->metadata.received_us));
-            roi_scheduler.observe(last.green,f->metadata.received_us,last.classical_detection_ran);
+            auto result=engine.process(v,f->metadata,prior.valid?&prior:nullptr);
+            stamp_pixel_measurement_source(result.target,f->metadata.sequence,
+                f->metadata.pts_raw,f->metadata.received_us,
+                input_source_==PipelineInputSource::Vin ? "VIN_SDK_sequence" : "cached_video_sequence",
+                input_source_==PipelineInputSource::Vin ? "VIN_receive_host_monotonic" : "cached_video_submit_host_monotonic",true);
+            last=result.target;
             const auto finished=monotonic_us();
-            if(last.armor_detection_ran) armor_source=last.armor.valid ? f->metadata.received_us : 0;
-            last.armor_source_received_us=last.armor.valid ? armor_source : 0;
             auto snapshot=std::make_shared<Snapshot>(config_.detector);
-            snapshot->tracker=detector.tracker_snapshot();
-            last.source_metadata_valid=true; last.source_sequence=f->metadata.sequence;
-            last.source_pts_raw=f->metadata.pts_raw; last.source_received_us=f->metadata.received_us;
-            invalidate_uncalibrated(last); snapshot->target=last; estimates_.publish(snapshot);
-            const bool armor_ran=last.armor_detection_ran;
-            ++vision_count_; if(last.classical_detection_ran) ++green_count_; if(armor_ran) ++armor_count_;
-            log<<f->metadata.sequence<<','<<f->metadata.pts_raw<<','<<f->metadata.received_us<<','<<started<<','<<finished<<','<<full<<",1,"<<armor_ran<<','<<motion_ran<<','<<search_end-search_start<<','<<convert_end-convert_start<<','<<finished-detect_start<<','<<motion_end-motion_start<<','<<(last.green.valid&&!last.green.predicted)<<','<<last.classical_detection_ms*1000
-                <<','<<roi.x<<','<<roi.y<<','<<roi.width<<','<<roi.height<<','<<proposals.size()
-                <<','<<static_cast<int>(last.green.state)<<','<<last.green.valid<<','<<last.green.predicted
-                <<','<<last.green.center_x<<','<<last.green.center_y<<','<<last.green.apparent_size<<','<<last.armor.valid
-                <<','<<static_cast<int>(selection.mode)<<','<<selection.reset_tracker<<'\n';
-            if(!log) throw std::runtime_error("vision metrics write failed");
+            snapshot->tracker=engine.tracker_snapshot();snapshot->position=engine.position_snapshot(); snapshot->target=last; estimates_.publish(snapshot);
+            ++vision_count_; if(last.classical_detection_ran) ++green_count_;
+            write_highfps_green_frame_json(trace,result);trace<<'\n';
+            for(const auto &event:result.model_results) {write_native_model_event_json(models,event);models<<'\n';}
+            log<<f->metadata.sequence<<','<<f->metadata.pts_raw<<','<<f->metadata.received_us<<','<<started<<','<<finished
+               <<','<<result.search_ran<<','<<result.search_ms*1000<<','<<result.convert_ms*1000<<','<<result.detection_ms*1000
+               <<','<<motion_ran<<','<<result.model_submitted<<','<<last.model_confirmed<<','<<last.valid<<'\n';
+            if(!log || !trace || !models) throw std::runtime_error("vision metrics write failed");
         }
-        log.finish(); if(!log) throw std::runtime_error("vision metrics flush failed");
+        model_submissions_=engine.model_submissions();model_completions_=engine.model_completions();
+        model_rejected_=engine.rejected_results();
+        log.finish();trace.finish();models.finish();
+        if(!log || !trace || !models) throw std::runtime_error("vision metrics flush failed");
     } catch(const std::exception &e) { std::cerr<<"vision: "<<e.what()<<'\n';failed_=true;stopped_=true;frames_.close(); }
 }
 void HighFpsPipeline::motion_loop() {
@@ -313,17 +340,20 @@ void HighFpsPipeline::control_loop() {
     try {
         AsyncLog log("targets.jsonl",8*1024*1024);
         std::shared_ptr<Snapshot> latest;
+        PixelMeasurementDelivery measurement_delivery;
         const auto origin=std::chrono::steady_clock::now(); uint64_t tick=0;
         while(!stopped_) {
-            if(auto next=estimates_.take()) latest=std::move(next);
+            bool new_snapshot=false;
+            if(auto next=estimates_.take()) { latest=std::move(next);new_snapshot=true; }
             // Read after acquiring the snapshot: preemption must not make the
             // output timestamp earlier than a newly published source frame.
             const auto now=monotonic_us();
             TargetEstimate t;
             if(latest) {
-                t=predict_full180_output(latest->target,latest->tracker,config_,now);
+                t=predict_full180_output(latest->target,latest->tracker,config_,now,&latest->position);
             } else t.timestamp_us=now;
             invalidate_uncalibrated(t);
+            if(latest)measurement_delivery.transfer(t,latest->target,now,new_snapshot);
             {std::lock_guard<std::mutex> lock(stats_mutex_);
              t.upstream_missing=sequence_.missing;t.upstream_duplicate=sequence_.duplicate;t.upstream_reversed=sequence_.reversed;}
             t.application_dropped=frames_.stats().replaced+scheduled_skipped_.load();

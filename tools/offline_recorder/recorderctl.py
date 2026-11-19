@@ -93,6 +93,8 @@ def parser():
         start.add_argument('--seconds', type=int, default=600)
         start.add_argument('--exposure-us', type=int, default=500)
         start.add_argument('--gain', type=float, default=1.0, help='Analog gain multiplier, 1..16')
+        start.add_argument('--conversion-gain', choices=('keep', 'hcg', 'lcg'), default='keep',
+                           help='Sensor conversion gain; keep preserves the initialization mode')
         start.add_argument('--label', default='unlabeled')
     sub.add_parser('status')
     sub.add_parser('stop')
@@ -118,7 +120,8 @@ def main():
     validate(a)
     if a.action == '_run':
         return supervise(['--seconds', str(a.seconds), '--exposure-us', str(a.exposure_us),
-                          '--gain', str(round(a.gain * 1024)), '--label', a.label])
+                          '--gain', str(round(a.gain * 1024)),
+                          '--conversion-gain', a.conversion_gain, '--label', a.label])
     if active(UNIT):
         raise RuntimeError('Recorder service is already active')
     command('systemctl', 'reset-failed', UNIT, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -126,7 +129,8 @@ def main():
                    '--property=KillMode=mixed', '--property=TimeoutStopSec=60',
                    sys.executable, str(APP / 'recorderctl.py'), '_run',
                    '--seconds', str(a.seconds), '--exposure-us', str(a.exposure_us),
-                   '--gain', str(a.gain), '--label', a.label).returncode
+                   '--gain', str(a.gain), '--conversion-gain', a.conversion_gain,
+                   '--label', a.label).returncode
 
 
 if __name__ == '__main__':

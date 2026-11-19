@@ -1,0 +1,8 @@
+{
+  "source": "artifacts/v6_takeover_20261113/replay/models",
+  "purpose": "competition profile only; no board deployment",
+  "sha256": {
+    "dart_target_pose.mud": "95f37ac75a3d7c62bd00b35da1fa6f7b4dff9703d2ef64e1dd0e4bd0ffa0fda1",
+    "dart_target_pose_vnpu.axmodel": "fc4dd66ff3b8d4037ed274e5e3865b7479f27d7b865ccfce5743ecfbe2e8c4e0"
+  }
+}

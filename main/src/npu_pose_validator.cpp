@@ -1,7 +1,7 @@
 #include "dart/green_detector.hpp"
 
 #include "maix_basic.hpp"
-#include "maix_nn_yolo11.hpp"
+#include "dart/yolo11_float_center.hpp"
 
 #include <algorithm>
 #include <cmath>
@@ -16,6 +16,9 @@ public:
     explicit YoloPoseValidator(const NpuConfig &config)
         : config_(config), detector_(config.model_path, false)
     {
+        if (!config_.center_only) {
+            throw std::runtime_error("green-only validation requires npu.center_only=true");
+        }
         if (detector_.type() != "pose") {
             throw std::runtime_error("NPU model metadata type must be pose");
         }
@@ -80,21 +83,17 @@ public:
             return result;
         }
         result.confidence = best->score;
-        for (std::size_t index = 0; index < result.keypoints.size(); ++index) {
-            if (config_.center_only && index > 0) {
-                continue;
-            }
-            const int x = best->points[2 * index];
-            const int y = best->points[2 * index + 1];
-            result.keypoints[index].valid = x >= 0 && y >= 0;
-            if (result.keypoints[index].valid) {
-                const double local_x = (x - left) / gain;
-                const double local_y = (y - top) / gain;
-                result.keypoints[index].valid = local_x >= 0 && local_y >= 0 &&
-                    local_x < roi.width && local_y < roi.height;
-                result.keypoints[index].x = static_cast<float>(roi.x + local_x);
-                result.keypoints[index].y = static_cast<float>(roi.y + local_y);
-            }
+        const auto center = detector_.precise_centers.find(best);
+        if (center == detector_.precise_centers.end()) return result;
+        // V6 audited adapter: point 0 before the SDK's integer drawing conversion.
+        // Points 1..4 have no center supervision and are deliberately ignored.
+        const double local_x = (center->second[0] - left) / gain;
+        const double local_y = (center->second[1] - top) / gain;
+        result.keypoints[0].valid = std::isfinite(local_x) && std::isfinite(local_y) &&
+            local_x >= 0 && local_y >= 0 && local_x < roi.width && local_y < roi.height;
+        if (result.keypoints[0].valid) {
+            result.keypoints[0].x = static_cast<float>(roi.x + local_x);
+            result.keypoints[0].y = static_cast<float>(roi.y + local_y);
         }
         result.valid = result.keypoints[0].valid &&
                        result.confidence >= config_.confidence_threshold;
@@ -103,7 +102,7 @@ public:
 
 private:
     NpuConfig config_;
-    maix::nn::YOLO11 detector_;
+    maix::nn::YOLO11FloatCenter detector_;
 };
 
 }  // namespace

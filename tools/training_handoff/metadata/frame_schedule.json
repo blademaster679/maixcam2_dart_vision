@@ -1,0 +1,7855 @@
+{
+  "31": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3696,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3798,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4254,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5334,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5502,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5634,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7683,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7773,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7875,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7896,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7902,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7938,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7965,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8016,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8106,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8214,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8235,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8262,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8298,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8322,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8325,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8460,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8550,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8595,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8622,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8658,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8685,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8754,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8871,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8955,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8979,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8982,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9000,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9018,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9045,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9090,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9099,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9219,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12915,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 12942,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 12951,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 12960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 12978,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13005,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13041,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13131,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13221,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13275,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13302,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13338,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13365,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13425,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13578,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13635,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13662,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13674,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 13680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13698,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13725,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 13770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13860,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13950,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 13995,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14022,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14046,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14058,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14085,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14136,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14262,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14355,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14370,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14382,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14418,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14445,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14484,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14577,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14667,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14715,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14742,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14775,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14778,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14805,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 14850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 14880,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 14940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15003,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 15030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15198,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 15210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16008,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16101,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16155,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16182,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16218,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16239,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16245,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16341,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16503,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16515,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16542,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16578,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16599,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16605,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 16650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16695,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16812,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 16830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 16920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17460,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17550,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 17910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "32": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 18,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 45,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 123,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 213,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 393,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1233,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1323,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1395,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1422,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1425,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1458,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1485,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1533,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1629,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1719,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1815,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1920,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4719,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4809,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4899,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4989,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5118,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5226,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5322,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5355,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5382,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5418,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5430,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5445,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5526,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5634,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5715,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5742,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5778,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5784,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5805,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5922,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6021,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6075,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6102,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6126,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6138,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6165,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6216,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6309,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6399,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6585,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7512,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7638,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7785,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7875,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7902,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7938,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7947,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7965,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8037,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8211,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8460,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8550,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9000,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9090,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "33": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 18,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 45,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1119,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1230,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1326,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1395,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1422,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1458,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1485,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1506,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1602,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1752,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1755,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1782,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1818,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1845,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 1860,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1986,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2076,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2115,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2142,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2178,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2187,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2205,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2283,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2373,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2511,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3588,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3687,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3837,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3945,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4038,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4131,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4254,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4275,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4302,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4338,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4365,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4461,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4551,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7791,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7875,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7887,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7902,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7938,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 7965,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8235,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8262,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8298,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8325,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8460,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8550,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8595,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8622,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8658,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8685,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8880,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8955,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8982,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9000,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9018,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9045,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9090,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9315,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9342,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9378,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9405,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9426,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9534,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9642,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9675,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9702,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9738,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9741,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9765,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9843,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9933,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10029,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10035,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10062,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10098,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10119,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10125,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11268,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 11340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11418,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 11430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11559,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 11610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "34": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 60,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 174,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 318,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 411,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 666,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 675,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 702,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 738,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 765,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 828,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 942,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1056,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1182,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2802,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2835,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2862,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2892,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2898,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2925,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3357,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3474,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3555,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3582,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3618,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3645,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3693,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3786,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3900,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3915,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3942,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3978,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4005,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4056,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5088,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5346,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5454,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5559,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5694,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5961,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6063,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6174,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6270,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6705,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6795,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6912,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7167,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7269,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7368,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7488,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7662,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7911,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 7920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8460,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8463,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8550,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8553,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8649,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8757,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8856,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8967,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9000,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9090,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9369,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9477,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9642,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9747,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9861,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10005,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10149,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10254,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "35": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 15,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2364,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2835,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2862,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2898,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2925,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6075,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6102,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6138,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6165,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6180,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6282,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6396,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6435,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6462,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6498,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6525,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6564,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6696,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6795,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6822,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6858,
+      "reasons": [
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6885,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "36": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 18,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 45,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2103,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2223,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2322,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2460,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2475,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2502,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2538,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2550,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2565,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2643,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2748,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2835,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2844,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2862,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2898,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2925,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2934,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3030,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3195,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3222,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3258,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3285,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3336,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4710,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4887,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5004,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5097,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5205,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5298,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5412,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    }
+  ],
+  "37": [
+    {
+      "frame": 0,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 18,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 45,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 90,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 180,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 450,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 1980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2340,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2430,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2520,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2610,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2700,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2790,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2835,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2862,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2880,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 2898,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2925,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 2970,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3060,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3141,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3150,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3195,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3222,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3240,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3258,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3285,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3330,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3384,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3420,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3510,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3552,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3555,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3582,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3600,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3618,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3645,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3690,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3780,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3870,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3915,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3930,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 3942,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 3960,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 3978,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4005,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4038,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4050,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4140,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4188,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4230,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4275,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4302,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4320,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4338,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4365,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 4410,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4500,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4590,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4680,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4728,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 4770,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4860,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 4950,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5040,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5100,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5130,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5214,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5220,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5304,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5310,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5397,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5400,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5490,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5505,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5580,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5613,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5670,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5718,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5760,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5817,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5850,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 5910,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 5940,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6030,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6120,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6210,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6300,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6390,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6444,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6480,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6546,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 6570,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6660,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6750,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6840,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 6930,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7020,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7110,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7200,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7290,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7380,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7470,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7560,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7650,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7740,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7830,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 7920,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8010,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8100,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8190,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8280,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8370,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8460,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8550,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8595,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8622,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8637,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8640,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8658,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8685,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8730,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8733,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8820,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8874,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 8910,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 8955,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8982,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 8988,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9000,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9018,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9045,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9090,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9180,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9270,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9306,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9315,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9342,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9360,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9378,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9405,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9450,
+      "reasons": [
+        "tracking_or_model_transition",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9540,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9552,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9630,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9675,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9702,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9720,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9738,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9765,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 9780,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9810,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9900,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 9936,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 9990,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10035,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10062,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10080,
+      "reasons": [
+        "frozen_reference_anchor",
+        "near_reference_failure_needs_review",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10086,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10098,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10125,
+      "reasons": [
+        "near_reference_failure_needs_review"
+      ]
+    },
+    {
+      "frame": 10170,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10176,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10260,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10332,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10350,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10440,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10470,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10530,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10578,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10620,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10710,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10788,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10800,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10878,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 10890,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10980,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 10989,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 11070,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11082,
+      "reasons": [
+        "tracking_or_model_transition"
+      ]
+    },
+    {
+      "frame": 11160,
+      "reasons": [
+        "frozen_reference_anchor",
+        "uniform_2Hz"
+      ]
+    },
+    {
+      "frame": 11250,
+      "reasons": [
+        "uniform_2Hz"
+      ]
+    }
+  ]
+}

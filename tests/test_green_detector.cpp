@@ -424,75 +424,6 @@ void test_saturated_core_with_green_ring()
           "sub-minimum isolated highlights are rejected");
 }
 
-void draw_thick_line(maix::image::Image &image,
-                     float x0,
-                     float y0,
-                     float x1,
-                     float y1,
-                     int thickness,
-                     uint8_t red,
-                     uint8_t green,
-                     uint8_t blue)
-{
-    const int steps = std::max(
-        1, static_cast<int>(std::ceil(std::hypot(x1 - x0, y1 - y0) * 2.0F)));
-    const int radius = std::max(0, thickness / 2);
-    for (int step = 0; step <= steps; ++step) {
-        const float alpha = static_cast<float>(step) / steps;
-        const int x = static_cast<int>(std::lround(
-            (1.0F - alpha) * x0 + alpha * x1));
-        const int y = static_cast<int>(std::lround(
-            (1.0F - alpha) * y0 + alpha * y1));
-        for (int py = -radius; py <= radius; ++py) {
-            for (int px = -radius; px <= radius; ++px) {
-                image.set_pixel(x + px, y + py, red, green, blue);
-            }
-        }
-    }
-}
-
-maix::image::Image armor_target_image(bool rotated)
-{
-    maix::image::Image image(160, 140);
-    image.fill_rect(0, 0, 160, 140, 12, 12, 12);
-    float green_x = 80.0F;
-    float green_y = 110.0F;
-    if (rotated) {
-        constexpr float inverse_sqrt_two = 0.70710678F;
-        const float down_x = inverse_sqrt_two;
-        const float down_y = inverse_sqrt_two;
-        const float right_x = inverse_sqrt_two;
-        const float right_y = -inverse_sqrt_two;
-        const float armor_x = 70.0F;
-        const float armor_y = 55.0F;
-        green_x = armor_x + 42.0F * down_x;
-        green_y = armor_y + 42.0F * down_y;
-        for (const float side : {-1.0F, 1.0F}) {
-            const float center_x = armor_x + side * 22.0F * right_x;
-            const float center_y = armor_y + side * 22.0F * right_y;
-            draw_thick_line(image,
-                            center_x - 14.0F * down_x,
-                            center_y - 14.0F * down_y,
-                            center_x + 14.0F * down_x,
-                            center_y + 14.0F * down_y,
-                            3, 250, 8, 8);
-        }
-    } else {
-        draw_thick_line(image, 50.0F, 30.0F, 50.0F, 70.0F,
-                        3, 250, 8, 8);
-        draw_thick_line(image, 110.0F, 30.0F, 110.0F, 70.0F,
-                        3, 250, 8, 8);
-    }
-    const int lamp_x = static_cast<int>(std::lround(green_x));
-    const int lamp_y = static_cast<int>(std::lround(green_y));
-    image.fill_rect(lamp_x - 4, lamp_y - 4, 8, 8, 5, 250, 8);
-    image.set_blobs(
-        {maix::image::Blob(lamp_x - 4, lamp_y - 4, 8, 8,
-                           green_x, green_y, 64, 0.95F)},
-        {});
-    return image;
-}
-
 void test_normalized_multiscale_and_capture_cone()
 {
     dart::DetectorConfig config;
@@ -574,141 +505,6 @@ void test_immediate_full_cone_reacquire()
     result = detector.process(second, 1100002);
     check(result.valid && std::fabs(result.center_x - 90.0F) < 3.0F,
           "full-cone reacquisition confirms the relocated target");
-}
-
-void test_armor_pair_geometry_and_clutter_budget()
-{
-    dart::DetectorConfig detector_config;
-    detector_config.enable_normalized_multiscale = false;
-    detector_config.enable_capture_cone = false;
-    // Isolate bar geometry from green acquisition latency. The sequential
-    // green-three/armor-three confirmation is covered by armor_stability_tests.
-    detector_config.confirm_hits = 1;
-    dart::ArmorConfig armor_config;
-    armor_config.min_green_size_px = 1.0F;
-    const auto detect = [&](maix::image::Image &image) {
-        dart::GreenLightDetector detector(detector_config, armor_config);
-        detector.process_target(image, 1000000);
-        detector.process_target(image, 1016667);
-        return detector.process_target(image, 1033334);
-    };
-
-    auto stacked = green_blob_image(160, 140, 76, 106, 8, 8, 80, 110);
-    stacked.fill_rect(79, 30, 3, 15, 250, 8, 8);
-    stacked.fill_rect(79, 65, 3, 15, 250, 8, 8);
-    check(!detect(stacked).armor.valid,
-          "two collinear fragments of one red bar cannot form an armor pair");
-
-    auto white_pair = green_blob_image(160, 140, 76, 106, 8, 8, 80, 110);
-    white_pair.fill_rect(49, 30, 3, 40, 250, 250, 250);
-    white_pair.fill_rect(109, 30, 3, 40, 250, 250, 250);
-    check(!detect(white_pair).armor.valid,
-          "white structures above a green lamp do not count as red bars");
-    white_pair.fill_rect(49, 30, 3, 40, 8, 8, 250);
-    white_pair.fill_rect(109, 30, 3, 40, 8, 8, 250);
-    check(!detect(white_pair).armor.valid,
-          "blue structures cannot satisfy a configured red pair");
-
-    auto clutter = green_blob_image(640, 200, 316, 156, 8, 8, 320, 160);
-    clutter.fill_rect(309, 132, 3, 14, 200, 100, 100);
-    clutter.fill_rect(329, 132, 3, 14, 200, 100, 100);
-    for (int row = 0; row < 6; ++row) {
-        for (int column = 0; column < 5; ++column) {
-            clutter.fill_rect(5 + column * 12, 5 + row * 20,
-                              1, 8, 250, 8, 8);
-        }
-    }
-    const auto crowded = detect(clutter);
-    check(crowded.armor.valid && std::fabs(crowded.armor.center.x - 320) < 1,
-          "geometrically impossible clutter cannot consume the entire bar budget");
-    clutter.fill_rect(305, 128, 30, 20, 0, 0, 0);
-    check(!detect(clutter).armor.valid,
-          "distant red clutter alone cannot form a target around the green lamp");
-
-    auto too_wide = armor_target_image(false);
-    check(detect(too_wide).armor.valid,
-          "uncalibrated scale gate is disabled by default");
-    armor_config.max_separation_to_green_size = 6.0F;
-    check(!detect(too_wide).armor.valid,
-          "optional green-size gate rejects an implausibly wide background pair");
-    auto rotated_pair = armor_target_image(true);
-    check(detect(rotated_pair).armor.valid,
-          "green-size gate retains a smaller pair at arbitrary roll");
-}
-
-void test_rotated_armor_and_planar_pose()
-{
-    dart::DetectorConfig detector_config;
-    detector_config.enable_normalized_multiscale = false;
-    detector_config.enable_capture_cone = false;
-    // Test rotation, ROI coordinates and PnP with an immediately known anchor;
-    // armor_stability_tests independently exercise the full confirmation delay.
-    detector_config.confirm_hits = 1;
-    dart::ArmorConfig armor_config;
-    armor_config.min_green_size_px = 1.0F;
-    armor_config.required_pose_hits = 3;
-
-    auto rotated = armor_target_image(true);
-    dart::GreenLightDetector rotated_detector(detector_config, armor_config);
-    rotated_detector.process_target(rotated, 1000000);
-    rotated_detector.process_target(rotated, 1016667);
-    const auto rotated_target =
-        rotated_detector.process_target(rotated, 1033334);
-    check(rotated_target.armor.valid &&
-              rotated_target.armor.color == dart::ArmorColor::Red,
-          "red armor pair is detected at arbitrary roll");
-    check(std::fabs(rotated_target.armor.left_bar.bottom.x -
-                    rotated_target.armor.left_bar.top.x) > 5.0F &&
-              std::fabs(rotated_target.armor.left_bar.bottom.y -
-                        rotated_target.armor.left_bar.top.y) > 5.0F,
-          "armor pairing does not assume vertical image-space bars");
-    check(rotated_target.guidance_mode == dart::GuidanceMode::Fused &&
-              rotated_target.safe_for_control,
-          "three armor observations begin the bounded fused aim transition");
-
-    auto source_config=detector_config;
-    source_config.camera_model.principal_x+=400;source_config.camera_model.principal_y+=200;
-    dart::GreenLightDetector source_detector(source_config,armor_config);
-    dart::TargetEstimate source_target;
-    for(int n=0;n<3;++n) source_target=source_detector.process_region(
-        rotated,{400,200,rotated.width(),rotated.height()},1344,760,1000000+n*16667);
-    check(source_target.armor.valid &&
-          std::fabs(source_target.armor.center.x-rotated_target.armor.center.x-400)<0.1F &&
-          std::fabs(source_target.armor.left_bar.top.y-rotated_target.armor.left_bar.top.y-200)<0.1F,
-          "rotated armor center and endpoints map from ROI to source coordinates");
-
-    dart::TargetGeometryConfig geometry;
-    geometry.pose_enabled = true;
-    geometry.bar_separation_m = 0.12F;
-    geometry.bar_length_m = 0.08F;
-    geometry.green_offset_m = 0.12F;
-    geometry.max_reprojection_error_px = 4.0F;
-    geometry.min_pose_separation_px = 16.0F;
-    detector_config.camera_model.fx = 400.0F;
-    detector_config.camera_model.fy = 400.0F;
-    detector_config.camera_model.principal_x = 80.0F;
-    detector_config.camera_model.principal_y = 60.0F;
-    auto frontal = armor_target_image(false);
-    dart::GreenLightDetector pose_detector(detector_config, armor_config,
-                                           geometry);
-    pose_detector.process_target(frontal, 1000000);
-    pose_detector.process_target(frontal, 1016667);
-    const auto pose_target = pose_detector.process_target(frontal, 1033334);
-    check(pose_target.pose.valid &&
-              pose_target.pose.reprojection_error_px <= 4.0F,
-          "complete separated endpoints produce a valid planar pose");
-    check(std::fabs(pose_target.pose.distance_m - 0.8F) < 0.15F,
-          "fronto-parallel pose recovers the synthetic target distance");
-
-    geometry.min_pose_separation_px = 100.0F;
-    dart::GreenLightDetector degenerate_detector(detector_config, armor_config,
-                                                 geometry);
-    degenerate_detector.process_target(frontal, 1000000);
-    degenerate_detector.process_target(frontal, 1016667);
-    const auto degenerate =
-        degenerate_detector.process_target(frontal, 1033334);
-    check(!degenerate.pose.valid,
-          "insufficient endpoint separation is rejected as a PnP degeneracy");
 }
 
 class FakePoseValidator final : public dart::TargetPoseValidator {
@@ -952,7 +748,7 @@ void test_configuration()
     const auto alignment_config = dart::load_application_config(invalid_path.string());
     check(std::fabs(alignment_config.armor.max_pair_longitudinal_to_length - 0.45F) < 1.0e-6F &&
               alignment_config.armor.max_separation_to_green_size == 6.0F,
-          "armor center-alignment and optional green-size tolerances are configurable");
+          "historical armor fields remain parseable for migration only");
     std::filesystem::remove(invalid_path);
     {
         std::ofstream invalid(invalid_path);
@@ -965,7 +761,7 @@ void test_configuration()
     catch (const std::runtime_error &) { rejected_alignment = true; }
     std::filesystem::remove(invalid_path);
     check(rejected_alignment, "negative armor alignment tolerance is rejected");
-    for(const auto *bad:{"highfps.green_hz=0", "highfps.green_hz=181", "highfps.armor_hz=91", "highfps.search_hz=-1"}) {
+    for(const auto *bad:{"highfps.green_hz=0", "highfps.green_hz=181", "highfps.armor_hz=181", "highfps.search_hz=-1", "npu.interval_ms=-1"}) {
         {std::ofstream invalid(invalid_path);invalid<<bad<<'\n';}
         bool rejected=false;
         try {(void)dart::load_application_config(invalid_path.string());}
@@ -973,6 +769,11 @@ void test_configuration()
         std::filesystem::remove(invalid_path);
         check(rejected,"invalid cadence is rejected before camera access");
     }
+    {std::ofstream configured(invalid_path);std::ifstream source(project_config);
+     configured<<source.rdbuf()<<"\nnpu.interval_ms=0\nnpu.independent_position=true\n";}
+    const auto unlimited=dart::load_application_config(invalid_path.string());
+    check(unlimited.npu.interval_ms==0 && unlimited.npu.independent_position,"unthrottled model position options parse");
+    std::filesystem::remove(invalid_path);
 }
 
 void test_nv21_and_source_roi()
@@ -1015,16 +816,16 @@ void test_nv21_and_source_roi()
     }
     const auto c=dart::load_application_config(std::string(TEST_PROJECT_ROOT)+"/config/green_detector_full180.conf");
     check(c.camera.width==1344 && c.camera.height==760 && c.camera.fps==180 && !c.npu.enabled && !c.target_geometry.pose_enabled,"independent full180 config");
-    check(c.highfps.green_hz==90 && c.highfps.armor_hz==60,"old full180 config retains verified cadence");
+    check(c.highfps.green_hz==90 && c.highfps.armor_hz==0,"full180 config retains green cadence and removes armor scheduling");
     const auto fast=dart::load_application_config(std::string(TEST_PROJECT_ROOT)+"/config/green_detector_full180_fast.conf");
-    check(fast.highfps.green_hz==120 && fast.highfps.armor_hz==90 && fast.camera.fps==180 &&
+    check(fast.highfps.green_hz==120 && fast.highfps.armor_hz==0 && fast.camera.fps==180 &&
           !fast.npu.enabled && !fast.target_geometry.pose_enabled,"faster observation config preserves camera and model gates");
     const auto maximum=dart::load_application_config(std::string(TEST_PROJECT_ROOT)+"/config/green_detector_full180_max.conf");
-    check(maximum.highfps.green_hz==180 && maximum.highfps.armor_hz==120 && maximum.camera.fps==180,
+    check(maximum.highfps.green_hz==180 && maximum.highfps.armor_hz==0 && maximum.camera.fps==180,
           "maximum green cadence config remains a full180 camera profile");
 }
 
-void test_full180_fused_prediction()
+void test_full180_green_prediction()
 {
     auto c=dart::load_application_config(std::string(TEST_PROJECT_ROOT)+"/config/green_detector_full180.conf");
     dart::detail::TemporalTracker tracker(c.detector);
@@ -1034,23 +835,27 @@ void test_full180_fused_prediction()
         source.source_received_us=1000000+n*11112;
         source.green=tracker.update(&lamp,source.source_received_us,c.detector.camera_model);
     }
-    check(source.green.valid,"confirmed lamp for fused prediction test");
+    check(source.green.valid,"confirmed lamp for green prediction test");
     source.armor.valid=true;source.armor_source_received_us=source.source_received_us;
     source.state=dart::GuidanceTrackState::Tracking;
     source.aim_point={source.green.center_x+20,source.green.center_y+30,true};
     for(auto mode:{dart::GuidanceMode::Fused,dart::GuidanceMode::ArmorImpact}) {
         source.guidance_mode=mode;
         auto predicted=dart::predict_full180_output(source,tracker,c,source.source_received_us+5556);
-        check(predicted.guidance_mode==mode && predicted.armor.valid,"180Hz prediction preserves observed armor fusion mode");
-        check(std::abs(predicted.aim_point.x-predicted.green.center_x-20)<.001 &&
-              std::abs(predicted.aim_point.y-predicted.green.center_y-30)<.001,"fused aim offset follows lamp prediction");
+        check(predicted.guidance_mode==dart::GuidanceMode::LampApproach && !predicted.armor.valid,
+              "180Hz green output cannot revive legacy armor fusion");
+        check(std::abs(predicted.aim_point.x-predicted.green.center_x)<.001 &&
+              std::abs(predicted.aim_point.y-predicted.green.center_y)<.001,
+              "legacy fused offset is never applied to a green-only prediction");
+        check(predicted.armor_source_received_us==0 && !predicted.pose.valid && !predicted.model_ran,
+              "prediction clears removed geometry and does not claim current model inference");
         check(!predicted.safe_for_control && !predicted.angles_valid && !predicted.armor_detection_ran,
               "predicted geometry remains fail closed and is not a new armor observation");
     }
     auto expired=dart::predict_full180_output(source,tracker,c,
         source.source_received_us+static_cast<uint64_t>(c.armor.cache_max_age_ms)*1000+1);
     check(!expired.armor.valid && expired.guidance_mode==dart::GuidanceMode::LampApproach,
-          "geometry expires from actual armor observation time");
+          "green prediction has no cached geometry");
     auto lost=dart::predict_full180_output(source,tracker,c,source.source_received_us+600000);
     check(!lost.valid && lost.state==dart::GuidanceTrackState::Search,"stopped measurements age out into full search");
 }
@@ -1081,9 +886,30 @@ void test_pipeline_shutdown_and_map_failure()
     }
     check(released==1,"failed mapping frame released exactly once after joined cleanup");
     {
-        dart::HighFpsPipeline pipeline(c,false,true,dart::PipelineInputSource::CachedVideo);
+        auto observed = c;
+        observed.highfps.green_hz = 180;
+        observed.detector.confirm_hits = 1;
+        observed.detector.confirm_window = 1;
+        dart::HighFpsPipeline pipeline(observed,false,true,dart::PipelineInputSource::CachedVideo);
         for(int n=0;n<5;++n) {
             auto f=std::make_shared<Frame>(released,false);
+            std::fill(f->pixels.begin(),f->pixels.begin()+1344*760,32);
+            for (int y = 374; y < 386; ++y)
+                for (int x = 666; x < 678; ++x)
+                    f->pixels[y*1344+x] = 140;
+            for (int y = 374; y < 386; y += 2)
+                for (int x = 666; x < 678; x += 2) {
+                    f->pixels[1344*760+y/2*1344+x] = 40;
+                    f->pixels[1344*760+y/2*1344+x+1] = 60;
+                }
+            for (int y = 378; y < 382; y += 2)
+                for (int x = 670; x < 674; x += 2) {
+                    for (int dy = 0; dy < 2; ++dy)
+                        for (int dx = 0; dx < 2; ++dx)
+                            f->pixels[(y+dy)*1344+x+dx] = 235;
+                    f->pixels[1344*760+y/2*1344+x] = 128;
+                    f->pixels[1344*760+y/2*1344+x+1] = 128;
+                }
             const auto stamp=static_cast<uint64_t>(std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now().time_since_epoch()).count());
             f->metadata={static_cast<uint64_t>(n+1),stamp,stamp};
@@ -1093,6 +919,10 @@ void test_pipeline_shutdown_and_map_failure()
         pipeline.finish();check(!pipeline.failed(),"async motion and control pipeline completes real synthetic image work");
         std::ifstream outputs("targets.jsonl");std::string line;
         bool saw_replay_output=false;
+        bool saw_pixel_measurement = false;
+        uint64_t previous_measurement_sequence = 0;
+        const std::string valid_measurement = "\"pixel_measurement\":{\"schema_version\":1,\"valid\":true";
+        const std::string sequence_field = "\"source_sequence\":";
         while(std::getline(outputs,line)) {
             check(line.find("\"measurement_timestamp_source\":\"cached_video_submit_host_monotonic\"")!=std::string::npos,
                   "cached video outputs must not claim VIN receive timestamps");
@@ -1103,8 +933,36 @@ void test_pipeline_shutdown_and_map_failure()
             const auto stamp=std::stoull(line.substr(line.find("\"timestamp_us\":")+15));
             const auto source=std::stoull(line.substr(line.find("\"source_received_us\":")+21));
             check(stamp>=source,"output timestamp follows acquired source snapshot");
+            const auto measurement_position = line.find(valid_measurement);
+            if (measurement_position != std::string::npos) {
+                const auto measurement = line.substr(measurement_position);
+                check(measurement.find("\"source_metadata_valid\":true") != std::string::npos,
+                      "published classical measurement retains its source identity");
+                check(measurement.find("\"timestamp_source\":\"cached_video_submit_host_monotonic\"") != std::string::npos,
+                      "published classical measurement retains the replay clock label");
+                const auto sequence = std::stoull(measurement.substr(
+                    measurement.find(sequence_field)+sequence_field.size()));
+                check(sequence > previous_measurement_sequence,
+                      "each source observation is published once across output ticks");
+                previous_measurement_sequence = sequence;
+                saw_pixel_measurement = true;
+            }
         }
         check(saw_replay_output,"cached replay emitted source-labeled output");
+        check(saw_pixel_measurement,"normal pipeline publishes confirmed classical pixels");
+        std::ifstream trace("measurements.jsonl");
+        bool saw_trace_measurement = false;
+        while (std::getline(trace,line)) {
+            const auto measurement_position = line.find(valid_measurement);
+            if (measurement_position == std::string::npos) continue;
+            const auto measurement = line.substr(measurement_position);
+            check(measurement.find("\"source_metadata_valid\":true") != std::string::npos,
+                  "frame trace stamps the same classical source identity");
+            check(measurement.find("\"timestamp_source\":\"cached_video_submit_host_monotonic\"") != std::string::npos,
+                  "frame trace stamps the same replay clock label");
+            saw_trace_measurement = true;
+        }
+        check(saw_trace_measurement,"normal pipeline records confirmed classical pixels in its frame trace");
     }
     check(released==6,"all submitted frames released after vision and motion join");
     {
@@ -1234,13 +1092,11 @@ int main()
     test_saturated_core_with_green_ring();
     test_normalized_multiscale_and_capture_cone();
     test_immediate_full_cone_reacquire();
-    test_rotated_armor_and_planar_pose();
-    test_armor_pair_geometry_and_clutter_budget();
     test_npu_gate_and_control_prediction_budget();
     test_visual_motion_json_and_future_imu_interpolation();
     test_configuration();
     test_nv21_and_source_roi();
-    test_full180_fused_prediction();
+    test_full180_green_prediction();
     test_pipeline_shutdown_and_map_failure();
     test_integral_peak_equivalence();
     test_normalized_peak_green_evidence();

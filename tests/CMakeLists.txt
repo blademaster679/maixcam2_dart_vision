@@ -15,6 +15,7 @@ configure_file(../main/src/visual_motion.cpp "${HOST_SOURCE_DIR}/visual_motion.c
 add_executable(green_detector_tests
     test_green_detector.cpp
     ../main/src/nv21_pipeline.cpp
+    ../main/src/highfps_green.cpp
     "${HOST_SOURCE_DIR}/config.cpp"
     "${HOST_SOURCE_DIR}/green_detector.cpp"
     "${HOST_SOURCE_DIR}/green_detector_core.cpp"
@@ -51,6 +52,7 @@ target_link_libraries(green_detector_tests PRIVATE Threads::Threads)
 add_executable(roi_scheduler_tests
     test_roi_scheduler.cpp
     ../main/src/nv21_pipeline.cpp
+    ../main/src/highfps_green.cpp
     "${HOST_SOURCE_DIR}/config.cpp"
     "${HOST_SOURCE_DIR}/green_detector.cpp"
     "${HOST_SOURCE_DIR}/green_detector_core.cpp"
@@ -63,8 +65,8 @@ target_include_directories(roi_scheduler_tests PRIVATE stubs ../main/include)
 target_link_libraries(roi_scheduler_tests PRIVATE Threads::Threads)
 add_test(NAME roi_scheduler_tests COMMAND roi_scheduler_tests)
 
-add_executable(armor_stability_tests
-    test_armor_stability.cpp
+add_executable(green_only_tests
+    test_green_only.cpp
     "${HOST_SOURCE_DIR}/config.cpp"
     "${HOST_SOURCE_DIR}/green_detector.cpp"
     "${HOST_SOURCE_DIR}/green_detector_core.cpp"
@@ -72,10 +74,10 @@ add_executable(armor_stability_tests
     "${HOST_SOURCE_DIR}/target_json.cpp"
     "${HOST_SOURCE_DIR}/visual_motion.cpp"
 )
-target_compile_features(armor_stability_tests PRIVATE cxx_std_17)
-target_include_directories(armor_stability_tests PRIVATE stubs ../main/include)
-target_link_libraries(armor_stability_tests PRIVATE Threads::Threads)
-add_test(NAME armor_stability_tests COMMAND armor_stability_tests)
+target_compile_features(green_only_tests PRIVATE cxx_std_17)
+target_include_directories(green_only_tests PRIVATE stubs ../main/include)
+target_link_libraries(green_only_tests PRIVATE Threads::Threads)
+add_test(NAME green_only_tests COMMAND green_only_tests)
 
 # Optional vendor ABI mocks; no board libraries are linked or executed.
 set(AX_SDK_INCLUDE "" CACHE PATH "Device-matched MSP public include directory")
@@ -110,6 +112,7 @@ add_test(NAME lamp_appearance_tests COMMAND lamp_appearance_tests)
 add_executable(nv21_proposals_tests
     test_nv21_proposals.cpp
     ../main/src/nv21_pipeline.cpp
+    ../main/src/highfps_green.cpp
     "${HOST_SOURCE_DIR}/config.cpp"
     "${HOST_SOURCE_DIR}/green_detector.cpp"
     "${HOST_SOURCE_DIR}/green_detector_core.cpp"
@@ -121,6 +124,27 @@ target_compile_features(nv21_proposals_tests PRIVATE cxx_std_17)
 target_include_directories(nv21_proposals_tests PRIVATE stubs ../main/include)
 target_link_libraries(nv21_proposals_tests PRIVATE Threads::Threads)
 add_test(NAME nv21_proposals_tests COMMAND nv21_proposals_tests)
+
+add_executable(highfps_model_tests
+    test_highfps_model.cpp
+    ../main/src/nv21_pipeline.cpp
+    ../main/src/highfps_green.cpp
+    "${HOST_SOURCE_DIR}/config.cpp"
+    "${HOST_SOURCE_DIR}/green_detector.cpp"
+    "${HOST_SOURCE_DIR}/green_detector_core.cpp"
+    "${HOST_SOURCE_DIR}/target_fusion.cpp"
+    "${HOST_SOURCE_DIR}/target_json.cpp"
+    "${HOST_SOURCE_DIR}/visual_motion.cpp"
+)
+target_compile_features(highfps_model_tests PRIVATE cxx_std_17)
+target_include_directories(highfps_model_tests PRIVATE stubs ../main/include)
+target_link_libraries(highfps_model_tests PRIVATE Threads::Threads)
+add_test(NAME highfps_model_tests COMMAND highfps_model_tests)
+
+add_executable(position_fusion_tests test_position_fusion.cpp)
+target_compile_features(position_fusion_tests PRIVATE cxx_std_17)
+target_include_directories(position_fusion_tests PRIVATE stubs ../main/include)
+add_test(NAME position_fusion_tests COMMAND position_fusion_tests)
 
 add_executable(fast_center_measurement_tests test_fast_center_measurement.cpp)
 target_compile_features(fast_center_measurement_tests PRIVATE cxx_std_17)
@@ -147,3 +171,19 @@ add_executable(model_confirmation_gate_tests test_model_confirmation_gate.cpp)
 target_compile_features(model_confirmation_gate_tests PRIVATE cxx_std_17)
 target_include_directories(model_confirmation_gate_tests PRIVATE ../main/include)
 add_test(NAME model_confirmation_gate_tests COMMAND model_confirmation_gate_tests)
+
+add_executable(pixel_measurement_tests
+    test_pixel_measurement.cpp
+    ../main/src/nv21_pipeline.cpp
+    ../main/src/highfps_green.cpp
+    "${HOST_SOURCE_DIR}/config.cpp"
+    "${HOST_SOURCE_DIR}/green_detector.cpp"
+    "${HOST_SOURCE_DIR}/green_detector_core.cpp"
+    "${HOST_SOURCE_DIR}/target_fusion.cpp"
+    "${HOST_SOURCE_DIR}/target_json.cpp"
+    "${HOST_SOURCE_DIR}/visual_motion.cpp"
+)
+target_compile_features(pixel_measurement_tests PRIVATE cxx_std_17)
+target_include_directories(pixel_measurement_tests PRIVATE stubs ../main/include)
+target_link_libraries(pixel_measurement_tests PRIVATE Threads::Threads)
+add_test(NAME pixel_measurement_tests COMMAND pixel_measurement_tests)

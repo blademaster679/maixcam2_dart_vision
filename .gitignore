@@ -42,6 +42,8 @@ CMakeUserPresets.json
 /datasets/
 /models/runtime/*
 !/models/runtime/.gitkeep
+!/models/runtime/dart_target_pose.mud
+!/models/runtime/V6_SHA256.json
 *.pt
 *.onnx
 *.axmodel
@@ -49,12 +51,26 @@ CMakeUserPresets.json
 
 # Runtime/debug output
 /.maixpy/
+.maixpy/
 *.log
 *.err
 *.pid
 *.tmp
 *.bak
 /dart_green_debug/
+/business.json
+/feed.json
+/source.csv
+/measurements.jsonl
+/measurements.jsonl.io.json
+/models.jsonl
+/models.jsonl.io.json
+/motion.csv
+/motion.csv.io.json
+/targets.jsonl
+/targets.jsonl.io.json
+/vision.csv
+/vision.csv.io.json
 
 # Python caches and local virtual environments
 __pycache__/

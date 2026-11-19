@@ -76,7 +76,7 @@ static void save_registers(AX_SENSOR_REGISTER_FUNC_T *sns, const char *filename)
     std::ofstream out(filename);
     out << "address,value,result\n";
     std::vector<unsigned> addresses = {0x0303,0x0304,0x0305,0x0306,0x0307,0x0308,0x0309,0x030c,
-        0x3714,0x37cf,0x4009,0x4051,0x4601,0x4603,0x460c,0x3426,0x3427,0x3428,0x4800,0x4837,0x0322,0x0323,0x0324,0x0325,0x0328,0x032a,0x032f,0x3501,0x3502,0x384c,0x384d,0x4f06,0x4f07};
+        0x3714,0x373b,0x376c,0x37c7,0x37cf,0x4009,0x4051,0x4601,0x4603,0x460c,0x3426,0x3427,0x3428,0x4800,0x4837,0x0322,0x0323,0x0324,0x0325,0x0328,0x032a,0x032f,0x3501,0x3502,0x384c,0x384d,0x4f06,0x4f07};
     for (unsigned a=0x3800; a<=0x3822; ++a) addresses.push_back(a);
     for (auto address : addresses) {
         AX_U32 value=0;
@@ -112,6 +112,7 @@ int main(int argc, char **argv) {
     int queue_depth = 0;
     const char *sensor_library = nullptr;
     dart::CameraSettings camera_settings;
+    std::string conversion_gain="keep";
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--mode") && i+1<argc) {
             std::string mode=argv[++i];
@@ -166,6 +167,10 @@ int main(int argc, char **argv) {
             if (*end || value<0 || value>65535) return 2;
             camera_settings.gain=static_cast<int>(value);
         }
+        else if (!std::strcmp(argv[i], "--conversion-gain") && i+1 < argc) {
+            conversion_gain=argv[++i];
+            if(conversion_gain!="keep" && conversion_gain!="hcg" && conversion_gain!="lcg") return 2;
+        }
         else if (!std::strcmp(argv[i], "--wb-gains") && i+1 < argc) {
             camera_settings.manual_white_balance=true;
             if (!parse_wb_gains(argv[++i],camera_settings.white_balance_gain)) return 2;
@@ -176,7 +181,7 @@ int main(int argc, char **argv) {
             long value = std::strtol(argv[++i], &end, 10);
             if (*end || value < 1 || value > 600) return 2;
             seconds = static_cast<int>(value);
-        } else { std::cerr << "usage: direct_record --mode full180 --record --sensor-lib path [--seconds 1..600] [--exposure-us N] [--gain N] [--wb-gains R,Gr,Gb,B|--auto-wb] [--sample-frame] [--realtime] [--max-mipi-errors N]\n"; return 2; }
+        } else { std::cerr << "usage: direct_record --mode full180 --record --sensor-lib path [--seconds 1..600] [--exposure-us N] [--gain N] [--conversion-gain keep|hcg|lcg] [--wb-gains R,Gr,Gb,B|--auto-wb] [--sample-frame] [--realtime] [--max-mipi-errors N]\n"; return 2; }
     }
     camera_settings.width=OS04A10_HFR_WIDTH;
     camera_settings.height=OS04A10_HFR_HEIGHT;
@@ -296,7 +301,7 @@ int main(int argc, char **argv) {
         }
         std::cout << "chip_id=0x" << std::hex << chip_id << std::dec
                   << " expected_raw=" << expected_w << 'x' << expected_h << '\n';
-        apply_vin_camera_settings(camera_settings,cam.ptSnsHdl[0]);
+        apply_vin_camera_settings(camera_settings,cam.ptSnsHdl[0],conversion_gain);
         std::ifstream maps("/proc/self/maps");
         std::ofstream("loaded_maps.txt") << maps.rdbuf();
         AX_VIN_DUMP_ATTR_T dump = {};

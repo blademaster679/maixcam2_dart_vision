@@ -30,6 +30,11 @@ class CenterKalman {
  }
  public:
  void reset(){initialized_=false;}
+ SmoothedCenter predict_at(uint64_t ts) const {
+  if(!initialized_ || ts<timestamp_)return {};
+  const double dt=(ts-timestamp_)/1000000.0;
+  return {true,false,x_.p+dt*x_.v,y_.p+dt*y_.v};
+ }
  SmoothedCenter update(bool valid,double x,double y,double diameter,uint64_t ts,uint64_t generation) {
   if(!valid||!std::isfinite(x)||!std::isfinite(y)||!std::isfinite(diameter)) {reset();return {};}
   const double sigma=std::clamp(diameter*.06,1.5,4.0),r=sigma*sigma;

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "baseline": "green-center-v1-pre-roi",
+  "selected_date": "2026-11-19",
+  "description": "V1 before the first ROI coverage repair with V6 float point-0 model and adapted source observation interfaces.",
+  "source_sha256": {
+    "main/src/config.cpp": "16c28b6c329b561dcaa82654e31ee97ed7aa5d1956ede1880fd06d3f86e1a41c",
+    "main/src/green_detector.cpp": "792d0121663fd9e4a2f48723b554333142af2acd33966f66cdd94113c2f19879",
+    "main/src/green_detector_core.cpp": "b11fbefd53e55a469cf090ecfb8ac1c4cdcd815832ead7ddcf322d96c2a46191",
+    "main/src/highfps_green.cpp": "ddc446dee5a3945a3a47d6d0ef2148da07e3580b3976ed58686b0c2fe3bf6e64",
+    "main/src/npu_pose_validator.cpp": "1b5638cac2f942a7442b515cf052f4d72d8039b58002a570f990a0dc0700bcc8",
+    "main/src/nv21_pipeline.cpp": "72d0886808809306e430c4a0edf87c00b5184ef250b0ee83132dc35df43f57f3",
+    "main/src/target_fusion.cpp": "9c847e0b9ab7f462e46d518fddc975cc01f799d50063e7541fe801fe23d79425",
+    "main/src/target_json.cpp": "348f7686f3649aef3691acc166e9a0c5751b465b3ddefe1d71461dfc3a0a6edc",
+    "main/src/visual_motion.cpp": "c39046850aefede8cda03b1ce61c7139f96a509019e92d85c7e4e621883053a9",
+    "tools/full180_v6/board_full_replay.cpp": "88b89d47c6654420e52eee78126ec8a6d308b4257d868a5d5995ac3b5c5d9e65",
+    "main/include/dart/async_frame.hpp": "03dfed5f86d331cc885358f63c21ae506225a767ec35e09cf84f862f254f33d5",
+    "main/include/dart/async_log.hpp": "af9e0b2ae58e90177d77d25e85e8ac34c860b636644b18f169108d627b02e6a0",
+    "main/include/dart/center_kalman.hpp": "0752534899c2aa467d2624e4df8caa046532c95a42e55b0c3a93d9d416a1f075",
+    "main/include/dart/fast_center_measurement.hpp": "6a2f367eae1fab5ff1fd14dcbc40bb486436d03c575c0086e6b30e08179a7e18",
+    "main/include/dart/green_detector.hpp": "b4d5eb196f9d242b7a8cf97e83d899941eda0e551360dc50901e45c8efac6e27",
+    "main/include/dart/highfps_green.hpp": "bfc18915afb88f2c3117e20a2d8a5a442abf31055994317e4bf94f10de42c016",
+    "main/include/dart/latest_worker.hpp": "fd231defe063b3ff6b89b81b7590170e1b93fa56bf127c6da437fb137d721224",
+    "main/include/dart/model_confirmation_gate.hpp": "ae9cbcf14a3efc8fdc9c0f5aafc996f18d126dd3b989c207f6d395e8d962de03",
+    "main/include/dart/nv21_pipeline.hpp": "fd0c5499407e1a64ad2f852a0704a207b18ff34664b4f8dce50591a5b834a4fa",
+    "main/include/dart/position_fusion.hpp": "27fd49d591c9453d508da758c3644243b98108bab1457dae46202f52bd78879b",
+    "main/include/dart/predictive_center.hpp": "fe158108db4d62c0bba902bac458a251205db21e73c45615eab81721fe09ca6e",
+    "main/include/dart/roi_scheduler.hpp": "b330bb508c1224c08da6429c2540dfb45e3fa540e810d022f0a5a70d475a08ea",
+    "main/include/dart/target_json.hpp": "9f0a7181ff93bbd5d04fe7ec169650c9af2a42f7e2eebaa9cc79042a11527e1d",
+    "main/include/dart/visual_motion.hpp": "fda5d822271c2386b47a7645b48b3ff9da458cde7985c5556cb5e43a1226974a",
+    "main/include/dart/yolo11_float_center.hpp": "2828a3ef6bb60d6355c771f801c231743ff4161f78718f26a9a83ed7c510f07b",
+    "tools/video_replay/board_nv21_replay.cpp": "2cf262b130da8c775f15e3e4918b4a0004b5af53815d643fe8d0efb3b542ed9f",
+    "tools/full180_v6/range_lut.hpp": "2b5bca596d1ab6042be4e868aa4d7868538d7a0fed28810f469d84a4beaaf169"
+  },
+  "test_source_sha256": {
+    "tests/test_highfps_model.cpp": "1750303a93565f6095106719d9152aeeb331cca32d6e4cb0783398b4c8f19874",
+    "tests/test_nv21_proposals.cpp": "e1019c236e28871dc2000801beb3859136844ae2bd190ddfe870c33c2b777d02"
+  },
+  "configuration": {
+    "file": "config/green_detector_full180_competition.conf",
+    "sha256": "42a9d45386c3c07ef1dddc14eb54db265d96d93c5f3a6f377fcbed83d75f9e1b",
+    "values_without_model_path_sha256": "73154aad2f0448ca23189412d1be6708bf66fb189416f25863ab1101c0e97226",
+    "model_path": "./models/runtime/dart_target_pose.mud",
+    "reference_replay_sha256": "bb69a655fe70ea793b10a3e03a70374bcbb2dbc50dde40ba75287c5f4f0f859f",
+    "only_semantic_difference_from_reference": "npu.model_path: isolated board absolute path replaced with project-relative runtime path"
+  },
+  "model": {
+    "version": "V6",
+    "input_size": 320,
+    "keypoint_count": 5,
+    "output_keypoint": 0,
+    "channel_order": "RGB",
+    "point0": "float before SDK integer drawing conversion",
+    "pose_output_head": "U16 repaired final three Pose Conv and Concat activations",
+    "manifest_file": "models/runtime/V6_SHA256.json",
+    "manifest_sha256": "768b8ff0d24bdbeadd3de2f8ae2120aba4f47c74df3c4dbfeb9eb5e7c6dfc32c",
+    "files_sha256": {
+      "models/runtime/dart_target_pose.mud": "95f37ac75a3d7c62bd00b35da1fa6f7b4dff9703d2ef64e1dd0e4bd0ffa0fda1",
+      "models/runtime/dart_target_pose_vnpu.axmodel": "fc4dd66ff3b8d4037ed274e5e3865b7479f27d7b865ccfce5743ecfbe2e8c4e0"
+    },
+    "training_best_pt_sha256": "aeedb880f69f10a7a4828f2d699355a0c7b19706bdc762ee2fc709a02eefdfaf"
+  },
+  "validation": {
+    "scope": "Host regression and ARM cross-build for restored V1 with observation interfaces",
+    "historical_evidence_directory": "artifacts/masked_replay_20261118",
+    "regression_inputs": [
+      {
+        "clip": 31,
+        "local": "recordings/maixcam2/competition_masked_20261117/clip31_competition_masked.mp4",
+        "sha256": "627eb3408974d917264a756a8afc1718b156208a3e9d6fd63ed476af9c057b11",
+        "frames": 17987,
+        "width": 1344,
+        "height": 760,
+        "fps": 180,
+        "exposure_us": 2500
+      },
+      {
+        "clip": 32,
+        "local": "recordings/maixcam2/competition_masked_20261117/clip32_competition_masked.mp4",
+        "sha256": "52db8e42086c8d98c88ca650160c5db73979dca1e0ced153b9cc28441f2a734d",
+        "frames": 10079,
+        "width": 1344,
+        "height": 760,
+        "fps": 180,
+        "exposure_us": 3000
+      },
+      {
+        "clip": 33,
+        "local": "recordings/maixcam2/competition_masked_20261117/clip33_competition_masked.mp4",
+        "sha256": "7f465792fbf6280d3bd85772fb8940e421af36358dca17359d701d5b0814585b",
+        "frames": 11891,
+        "width": 1344,
+        "height": 760,
+        "fps": 180,
+        "exposure_us": 2500
+      }
+    ],
+    "limitations": [
+      "Historical board evidence predates the observation interface adaptations.",
+      "Live-camera throughput, latency and recognition metrics require separate measurement."
+    ]
+  },
+  "algorithm_reference": {
+    "archive_file": "artifacts/archive/green_roi_coverage_fix_20261118.zip",
+    "archive_sha256": "7bafb047c674036f181dee61a2111906b76c380615c2d702be6f4bbba3fefa66",
+    "snapshot_member": "green_roi_coverage_fix_20261118/before_sources.zip",
+    "snapshot_files_sha256": {
+      "main/src/nv21_pipeline.cpp": "8998b6b6bc0063295f6115e30c20bb1034dd855da437971cdcaff10ea8f11e4d",
+      "main/src/highfps_green.cpp": "df0b3be5dc27cef5d299fbcda7d46cbc7920b346e2c48ffff0c2e9297b7ad480",
+      "main/include/dart/nv21_pipeline.hpp": "0d2502e92fea66ada3437cd5a7d8cb0a9eac27cce029ce2d3114985a7b3b731f",
+      "main/include/dart/highfps_green.hpp": "bfc18915afb88f2c3117e20a2d8a5a442abf31055994317e4bf94f10de42c016",
+      "main/include/dart/roi_scheduler.hpp": "b330bb508c1224c08da6429c2540dfb45e3fa540e810d022f0a5a70d475a08ea",
+      "tests/test_nv21_proposals.cpp": "e1019c236e28871dc2000801beb3859136844ae2bd190ddfe870c33c2b777d02",
+      "tests/test_highfps_model.cpp": "9b82db3011c73263c52671dd6ef4888575937aaaa2e7ad690fc274fc6dd509e2",
+      "tests/CMakeLists.txt": "8b261e0b2dcab391eabe30f826eb76567356af69801568fb3330a1dfc390d183"
+    },
+    "reference_binary_sha256": "bdc71a29bec3060bd1ece3d1af4b8ab57c6981a725512d0c319803984fdc9187"
+  },
+  "retired_roi_coverage_variant": {
+    "commit": "7441d0651546e54638aed71f449c4b8977d57a5f",
+    "local_branch": "archive/v1-roi-coverage-7441d06",
+    "local_archive_file": "artifacts/archive/v1_roi_coverage_7441d06_local.zip",
+    "local_archive_sha256": "67f4bbf8469c45af6fa38f868311cc890dc3b96dc7afd677f751c03386f3f1b6"
+  }
+}

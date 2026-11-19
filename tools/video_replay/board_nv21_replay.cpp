@@ -78,7 +78,7 @@ Options parse(int argc, char **argv) {
                 "[--start-seconds 0] [--cache-frames 90] [--seconds 20] "
                 "[--summary replay.json]\n"
                 "Decode one bounded window, then loop immutable limited-range BT.601 NV21 "
-                "frames into HighFpsPipeline at 180 Hz. No camera or NPU.\n"
+                "frames into HighFpsPipeline at 180 Hz. No camera; optional NPU via configuration.\n"
                 "Run in an empty output directory; creates feed.csv, business.json, "
                 "vision.csv, motion.csv and targets.jsonl. Maximum 120 seconds, 160 MiB cache.\n";
             std::exit(0);
@@ -112,7 +112,7 @@ Options parse(int argc, char **argv) {
     if(summary == std::filesystem::weakly_canonical(o.input) ||
        summary == std::filesystem::weakly_canonical(o.config))
         throw std::runtime_error("summary must differ from input and configuration");
-    for(const char *path : {"feed.csv","business.json","vision.csv","motion.csv","targets.jsonl"}) {
+    for(const char *path : {"feed.csv","business.json","vision.csv","motion.csv","targets.jsonl","measurements.jsonl","models.jsonl"}) {
         if(std::filesystem::exists(path))
             throw std::runtime_error(std::string("refusing to overwrite existing pipeline output: ") + path);
         if(summary == std::filesystem::weakly_canonical(path))
@@ -304,8 +304,8 @@ int run(const Options &o) {
         throw std::runtime_error("insufficient available RAM for requested cache plus 48 MiB headroom");
     const auto config = dart::load_application_config(o.config);
     if(config.camera.width != kWidth || config.camera.height != kHeight || config.camera.fps != kFeedHz ||
-       config.npu.enabled || config.target_geometry.pose_enabled || config.detector.classical_interval_frames != 1)
-        throw std::runtime_error("requires 1344x760/180 config, per-observation detector, NPU and pose disabled");
+       config.target_geometry.pose_enabled || config.detector.classical_interval_frames != 1)
+        throw std::runtime_error("requires 1344x760/180 config, per-observation detector, pose disabled");
     const auto preload_start = Clock::now();
     Decoder decoder; decoder.open(o);
     Samples read_times, decode_times, convert_times, allocation_times;
@@ -341,7 +341,7 @@ int run(const Options &o) {
     const uint64_t duration_us = std::llround(o.seconds * 1000000.0);
     const uint64_t planned_ticks = (duration_us * kFeedHz + 999999) / 1000000;
     std::vector<FeedRow> feed; feed.reserve(planned_ticks);
-    dart::HighFpsPipeline pipeline(config, false, false, dart::PipelineInputSource::CachedVideo);
+    dart::HighFpsPipeline pipeline(config, false, false, dart::PipelineInputSource::CachedVideo, dart::create_yolo_pose_validator(config.npu));
     const uint64_t origin = now_us(), stop_deadline = origin + duration_us;
     uint64_t tick = 0, skipped = 0, skipped_pending = 0;
     bool failed = false; std::string failure;
@@ -388,7 +388,7 @@ int run(const Options &o) {
         << "{\"input_mode\":\"cached_video_nv21\",\"input\":" << quote(o.input)
         << ",\"config\":" << quote(o.config) << ",\"failed\":" << (failed ? "true" : "false")
         << ",\"failure\":" << quote(failure) << ",\"interrupted\":" << (interrupted ? "true" : "false")
-        << ",\"hardware_capture_included\":false,\"hardware_decode_included\":false,\"npu_included\":false"
+        << ",\"hardware_capture_included\":false,\"hardware_decode_included\":false,\"npu_included\":" << (config.npu.enabled ? "true" : "false")
         << ",\"decode_in_timed_feed\":false,\"looping\":true,\"source_fps\":" << decoder.fps
         << ",\"width\":" << kWidth << ",\"height\":" << kHeight << ",\"feed_hz\":" << kFeedHz
         << ",\"requested_start_seconds\":" << o.start_seconds << ",\"requested_seconds\":" << o.seconds

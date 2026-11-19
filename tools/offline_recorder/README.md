@@ -22,7 +22,7 @@ python3 tools/offline_recorder/build_package.py \
   --driver-build .maixpy/official-offline-recorder
 ```
 
-安装包为 `dist/dart_data_recorder_v0.4.0.zip`。它包含进程内使用的官方 OS04A10
+安装包为 `dist/dart_data_recorder_v0.4.4.zip`。它包含进程内使用的官方 OS04A10
 sensor 库副本和当前 MaixCDK 链接所需的应用运行库，不覆盖 `/opt/lib`，也不设置开机自启。
 
 `v0.3.1` 使用内核 `flock` 防止重复启动。锁在正常退出、强制终止和设备重启后都会自动
@@ -141,3 +141,39 @@ interrupted=true。保存成功不表示录满计划时长。不要断电等待�
 因此“30 秒”是触发周期，不是断电最多丢 30 秒的硬保证。实际掉电行为取决于
 文件系统和存储设备；需上板及断电测试确认。`frames.csv` 等退出时生成的汇总
 不在周期同步范围内，异常退出时可参考已同步的编码索引与 checkpoint。
+
+### v0.4.4：HCG / LCG 转换增益
+
+SSH入口、`main.sh` 和 `direct_record` 支持 `--conversion-gain keep|hcg|lcg`。
+`keep` 为默认值，保留传感器初始化后的转换增益；不等于自动曝光或自动切换。
+`hcg` / `lcg` 通过SDK的手动 `nHcgLcg` 字段选择转换增益，与 `--gain` 模拟增益倍数独立。
+参数在每次开始录制时应用，不能在当前录像中途切换。
+
+```bash
+# 在板端录制：125 μs、1×模拟增益、LCG
+python3 /maixapp/apps/dart_data_recorder/recorderctl.py start \
+  --seconds 60 --exposure-us 125 --gain 1 --conversion-gain lcg --label exp125us_gain1_lcg
+# 下一段恢复HCG，先等上一段结束或使用stop正常停止
+python3 /maixapp/apps/dart_data_recorder/recorderctl.py start \
+  --seconds 60 --exposure-us 125 --gain 1 --conversion-gain hcg --label exp125us_gain1_hcg
+```
+
+触屏录制可在 `/root/dart_data_recorder.conf` 中设置 `conversion_gain=lcg`（或 `hcg`、`keep`）。
+屏幕顶部显示本次配置；转换增益不由触屏曝光/模拟增益的保存值覆盖。SSH入口每次使用明确的
+CLI值或默认 `keep`，因此不受触屏保存参数影响。
+
+`record_context.json` 记录 `requested_conversion_gain`；`camera_settings.json` 记录请求、
+SDK `manual_hcg_lcg`、传感器模式读回和 `conversion_gain_verified`。
+`conversion_gain.json` 另存模式读回诊断；传感器 `0x376c & 0x70` 为0对应HCG、为0x70对应LCG。
+显式选择模式时，SDK与传感器读回必须在200ms内均匹配，否则报错并保留失败目录，避免将未生效
+的LCG设置当作成功录像。`keep` 的 `conversion_gain_verified=false` 表示没有显式模式请求，
+实际模式仍记录在 `sensor_conversion_gain`。前后寄存器快照同时包含0x376c、0x373b、0x37c7。
+
+LCG不等于降低模拟增益到1×以下，也不保证消除噪点。相同曝光和模拟增益下的亮度、绿灯饱和、
+背景噪点及采集连续性需要通过实拍比较。
+
+2026-11-02已在MaixCAM2/OS04A10验证：125μs请求、1×模拟增益下，HCG 5秒 → LCG 10秒 →
+HCG 5秒均正常结束，模式寄存器依次为0x04 → 0x74 → 0x04，采集约180.13～180.15fps，
+序号缺帧、MIPI及编码错误均0。安装v0.4.4后，默认 `keep` 的5秒兼容性测试也通过。
+这证明启动时模式切换及短时采集可用，不代表长时稳定性或噪点改善已经验收。
+测试证据位于 `artifacts/lcg_interface_20261102/`，录像编号25～28。

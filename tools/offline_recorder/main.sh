@@ -10,6 +10,7 @@ RECORD_SECONDS=10
 RECORD_MODE=full180
 EXPOSURE_US=500
 GAIN=0
+CONVERSION_GAIN=keep
 WB_GAINS=0.0682,0,0,0.04897
 SAVE_SAMPLE_FRAME=true
 DATA_ROOT=/root/dart_recordings
@@ -28,6 +29,7 @@ load_config() {
             mode) RECORD_MODE=$value ;;
             exposure_us) EXPOSURE_US=$value ;;
             gain) GAIN=$value ;;
+            conversion_gain) CONVERSION_GAIN=$value ;;
             wb_gains) WB_GAINS=$value ;;
             save_sample_frame) SAVE_SAMPLE_FRAME=$value ;;
             data_root) DATA_ROOT=$value ;;
@@ -63,6 +65,7 @@ validate_tunable_settings() {
     [ "$EXPOSURE_US" -ge 1 ] && [ "$EXPOSURE_US" -le 5554 ] || return 2
     case "$GAIN" in ''|*[!0-9]*) return 2 ;; esac
     [ "$GAIN" -le 16384 ] || return 2
+    case "$CONVERSION_GAIN" in keep|hcg|lcg) ;; *) return 2 ;; esac
 }
 
 show_status() {
@@ -89,13 +92,14 @@ while [ $# -gt 0 ]; do
         --headless) HEADLESS=true; shift ;;
         --exposure-us) [ $# -ge 2 ] || fail "Missing --exposure-us"; EXPOSURE_US=$2; shift 2 ;;
         --gain) [ $# -ge 2 ] || fail "Missing --gain"; GAIN=$2; shift 2 ;;
+        --conversion-gain) [ $# -ge 2 ] || fail "Missing --conversion-gain"; CONVERSION_GAIN=$2; shift 2 ;;
         --seconds) [ $# -ge 2 ] || fail "Missing --seconds"; RECORD_SECONDS=$2; shift 2 ;;
         --label) [ $# -ge 2 ] || fail "Missing --label"; SESSION_LABEL=$2; shift 2 ;;
         *) fail "Unknown option: $1" ;;
     esac
 done
 
-validate_tunable_settings || fail "Invalid time, exposure or gain"
+validate_tunable_settings || fail "Invalid time, exposure, gain or conversion gain"
 [ "$RECORD_MODE" = full180 ] || fail "Only full180 is enabled"
 case "$MIN_FREE_MB" in ''|*[!0-9]*) fail "Invalid free-space limit" ;; esac
 case "$MAX_MIPI_ERRORS" in 0|2) ;; *) fail "max_mipi_errors must be 0 or 2" ;; esac
@@ -161,6 +165,7 @@ SELECTION_FILE="$STATE_DIR/selection.conf"
 "$python_bin" "$APP_DIR/confirm_start.py" \
     --clip "$clip_number" --seconds "$RECORD_SECONDS" \
     --exposure-us "$EXPOSURE_US" --gain "$GAIN" --label "$SESSION_LABEL" \
+    --conversion-gain "$CONVERSION_GAIN" \
     --output "$SELECTION_FILE" --state "$UI_STATE"
 confirm_result=$?
 case "$confirm_result" in
@@ -195,10 +200,10 @@ RUN_DIR="$DATA_ROOT/${base_name}.incomplete"
 mkdir "$RUN_DIR" || fail "Cannot create clip directory"
 
 cat > "$RUN_DIR/record_context.json" <<EOF
-{"schema_version":1,"clip_id":$clip_id,"label":"$SESSION_LABEL","mode":"$RECORD_MODE","width":1344,"height":760,"requested_fps":180,"seconds":$RECORD_SECONDS,"requested_exposure_us":$EXPOSURE_US,"requested_gain":$GAIN,"requested_wb_gains":"$WB_GAINS","max_mipi_errors":$MAX_MIPI_ERRORS,"wall_clock":"$(date -Iseconds 2>/dev/null || date)"}
+{"schema_version":1,"clip_id":$clip_id,"label":"$SESSION_LABEL","mode":"$RECORD_MODE","width":1344,"height":760,"requested_fps":180,"seconds":$RECORD_SECONDS,"requested_exposure_us":$EXPOSURE_US,"requested_gain":$GAIN,"requested_conversion_gain":"$CONVERSION_GAIN","requested_wb_gains":"$WB_GAINS","max_mipi_errors":$MAX_MIPI_ERRORS,"wall_clock":"$(date -Iseconds 2>/dev/null || date)"}
 EOF
 
-printf 'record_directory=%s seconds=%s exposure_us=%s gain_raw=%s\n' "$RUN_DIR" "$RECORD_SECONDS" "$EXPOSURE_US" "$GAIN"
+printf 'record_directory=%s seconds=%s exposure_us=%s gain_raw=%s conversion_gain=%s\n' "$RUN_DIR" "$RECORD_SECONDS" "$EXPOSURE_US" "$GAIN" "$CONVERSION_GAIN"
 show_status "RECORDING ${clip_number}" "Screen off for capture; wait for SAVED" recording 1
 cd "$RUN_DIR" || fail "Cannot enter clip directory"
 chmod +x "$APP_DIR/direct_record" || fail "Recorder binary permission"
@@ -208,6 +213,7 @@ set -- "$APP_DIR/direct_record" \
     --mode "$RECORD_MODE" --record --nv21 --queue-depth 4 \
     --seconds "$RECORD_SECONDS" --sensor-lib "$APP_DIR/libsns_os04a10.so" \
     --exposure-us "$EXPOSURE_US" --gain "$GAIN" --wb-gains "$WB_GAINS" \
+    --conversion-gain "$CONVERSION_GAIN" \
     --venc-retry --venc-depth 8 \
     --max-mipi-errors "$MAX_MIPI_ERRORS"
 [ "$SAVE_SAMPLE_FRAME" = true ] && set -- "$@" --sample-frame
