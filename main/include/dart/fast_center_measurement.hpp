@@ -53,7 +53,7 @@ inline FastCenterMeasurement measure_fast_green(const uint8_t *rgb,int w,int h,
         }
         const int bw=x1-x0+1,bh=y1-y0+1;
         if(x0==0||y0==0||x1==w-1||y1==h-1||peak<160||
-           (queue.size()<2&&peak<220)||std::max(bw,bh)>4*std::min(bw,bh)||
+           (queue.size()<=2&&peak<220)||std::max(bw,bh)>4*std::min(bw,bh)||
            queue.size()*10<static_cast<size_t>(bw*bh))continue;
         const float x=xsum/weight,y=ysum/weight;
         const double d=std::hypot(x-anchor_x,y-anchor_y);

@@ -141,7 +141,15 @@ void validate_lab(const std::string &name, const LabThreshold &threshold)
 
 void validate(const ApplicationConfig &config)
 {
+    (void)CenterKalman(config.detector.center_filter);
     const auto &h = config.highfps;
+    if(!std::isfinite(h.fast_full_verification_ms) || h.fast_full_verification_ms<1 || h.fast_full_verification_ms>1000)
+        throw std::runtime_error("full verification period must be finite in1..1000ms");
+    if(h.fast_center && !h.async_fusion)throw std::runtime_error("fast center requires independent async fusion");
+    if(h.track_coast_max_age_ms<1 || h.track_coast_max_age_ms>100 ||
+       (h.track_continuity && (!h.async_fusion || config.detector.control_prediction_max_age_ms<=0 ||
+        h.track_coast_max_age_ms<config.detector.control_prediction_max_age_ms)))
+        throw std::runtime_error("track continuity requires async fusion and a source-age limit between strict freshness and100ms");
     if (h.green_hz < 1 || h.green_hz > 180 || h.armor_hz < 0 ||
         h.armor_hz > 180 || h.search_hz < 1 || h.search_hz > h.green_hz ||
         h.motion_hz < 1 || h.motion_hz > h.green_hz) {
@@ -511,6 +519,20 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "npu.min_roi_size_px") config.npu.min_roi_size_px = parse_int(key, value);
         else if (key == "npu.max_roi_size_px") config.npu.max_roi_size_px = parse_int(key, value);
         else if (key == "npu.roi_size_factor") config.npu.roi_size_factor = parse_float(key, value);
+        else if (key == "center_filter.process_acceleration") config.detector.center_filter.process_acceleration = parse_float(key, value);
+        else if (key == "center_filter.minimum_sigma") config.detector.center_filter.minimum_sigma = parse_float(key, value);
+        else if (key == "center_filter.maneuver_velocity_correction") config.detector.center_filter.maneuver_velocity_correction = parse_bool(key, value);
+        else if (key == "center_filter.maximum_sigma") config.detector.center_filter.maximum_sigma = parse_float(key, value);
+        else if (key == "center_filter.maximum_gap_ms") {
+            const int ms=parse_int(key,value);
+            if(ms<=0 || ms>1000) throw std::invalid_argument("invalid center filter gap");
+            config.detector.center_filter.maximum_measurement_gap_us=static_cast<uint64_t>(ms)*1000U;
+        }
+        else if (key == "highfps.async_fusion") config.highfps.async_fusion = parse_bool(key, value);
+        else if (key == "highfps.fast_full_verification_ms") config.highfps.fast_full_verification_ms = parse_float(key, value);
+        else if (key == "highfps.fast_center") config.highfps.fast_center = parse_bool(key, value);
+        else if (key == "highfps.track_continuity") config.highfps.track_continuity = parse_bool(key, value);
+        else if (key == "highfps.track_coast_max_age_ms") config.highfps.track_coast_max_age_ms = parse_int(key, value);
         else if (key == "highfps.green_hz") config.highfps.green_hz = parse_int(key, value);
         else if (key == "highfps.armor_hz") config.highfps.armor_hz = parse_int(key, value);
         else if (key == "highfps.search_hz") config.highfps.search_hz = parse_int(key, value);

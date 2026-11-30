@@ -42,6 +42,7 @@ private:
     uint64_t last_sequence_ = 0, last_timestamp_ = 0;
 };
 enum class PipelineInputSource { Vin, CachedVideo };
+class ApproachPipeline;
 class HighFpsPipeline {
 public:
     explicit HighFpsPipeline(const ApplicationConfig &config, bool idle=false, bool stress=false,
@@ -53,8 +54,9 @@ public:
     // mutex alone does not order publication or provide multi-producer safety.
     void submit(std::shared_ptr<Nv21Frame> frame);
     void finish();
-    bool failed() const { return failed_; }
+    bool failed() const;
 private:
+    std::unique_ptr<ApproachPipeline> approach_;
     struct Snapshot {
         TargetEstimate target;
         detail::TemporalTracker tracker;

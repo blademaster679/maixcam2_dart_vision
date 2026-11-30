@@ -239,6 +239,20 @@ void write_target_estimate_json(
            << target.angular_covariance[1] << ']';
     output << ",\"pixel_measurement\":";
     write_pixel_measurement(output,target.pixel_measurement);
+    if(target.track.enabled) {
+        const auto &r=target.track;
+        output << ",\"track\":{\"available\":" << (r.available?"true":"false")
+            << ",\"state\":\"" << continuity_state_name(r.state) << "\",\"kind\":\"filtered_or_predicted_state_not_measurement\""
+            << ",\"new_measurement\":false,\"predicted\":" << (r.predicted?"true":"false")
+            << ",\"timestamp_us\":" << r.timestamp_us << ",\"fusion_generation\":" << r.generation
+            << ",\"track_id\":" << r.track_id << ",\"source_sequence\":" << r.source_sequence
+            << ",\"source_received_us\":" << r.source_us << ",\"measurement_age_us\":" << r.measurement_age_us
+            << ",\"anchor_output_us\":" << r.anchor_output_us << ",\"prediction_gap_us\":" << r.prediction_gap_us
+            << ",\"expires_at_us\":" << r.expires_at_us << ",\"center_x\":" << r.x << ",\"center_y\":" << r.y
+            << ",\"velocity_valid\":" << (r.velocity_valid?"true":"false")
+            << ",\"velocity_x_px_s\":" << r.vx << ",\"velocity_y_px_s\":" << r.vy
+            << ",\"fit_rms_px\":" << r.fit_rms_px << ",\"reason\":\"" << r.reason << "\"}";
+    }
     if (candidates != nullptr) {
         output << ",\"candidate_count\":" << candidates->size()
                << ",\"candidates\":";

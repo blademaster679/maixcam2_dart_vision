@@ -76,6 +76,30 @@ treating the new output timestamp as a new image observation. Camera stream
 restart/re-identification requires rebuilding the pipeline and delivery state;
 the old stream's sequence and clock high-water marks must not be reused.
 
+The explicit `highfps.async_fusion=true` entry adds a separate latest slot for
+pending confirmed classical points, so source registration or a model snapshot
+does not erase them. The same one-time delivery and confirmation rules apply.
+On delivery its parent `source_*` follows the classical point, preserving the
+parent/nested identity contract. Consequently parent source sequence is not a
+monotonic fused-position counter in this entry. Use `position_source_*` for
+the final position, `model_source_*` for model identity, and
+`fusion_snapshot_source_*` for the latest registered input. The final validity,
+prediction and age are not promoted by pixel delivery. See
+`ASYNC_APPROACH.md` for the independent scheduling and source-time history.
+
+The opt-in `highfps.fast_center=true` path logs a genuine current RGB
+component observation for source-time position fusion. It keeps
+`pixel_measurement` invalid on a fast-only frame because full V1 tracker
+confirmation did not run. A separately pending older full-V1 confirmed point
+retains its own original identity and age. The recommended 100 ms full
+verification opportunity is not a promise of 10 Hz confirmed PixelMeasurement
+delivery; fallback, tracker confirmation, generation changes and latest-slot
+replacement still apply. NPU and fast-center position updates run independently.
+Neither a fast point nor a model point fabricates a V1 apparent size or empirical
+measurement covariance. The source q/R defaults and 35 ms final validity gate
+remain unchanged; the opt-in large-maneuver correction changes filter covariance
+within its causal source update, never the image observation or its timestamp.
+
 An explicit profile with `highfps.green_hz` equal to `camera.fps` measures each
 strictly new frame taken by `vision_loop` once, rather than applying a second same-frequency
 deadline. Thus a real 180 Hz stream quantized/jittered to 5.5/6.0 ms does not lose
@@ -108,6 +132,14 @@ mutex does not establish publication ordering across multiple producers. SDK
 frame destruction remains outside that mutex.
 
 ## Noise and downstream estimation
+
+The explicit async `highfps.track_continuity=true` output adds a separate
+`track` object. Its `available`/`COASTING` fields describe a bounded state
+prediction, never a new PixelMeasurement. Its source timestamp and expiry follow
+the last trusted real position source; predicted output ticks do not extend
+that source's lifetime. `new_measurement` is always false. It does not refresh
+identity or feed observations back into PositionFusion. Consumers must not
+count these estimates as fresh image detections. See `TRACK_CONTINUITY.md`.
 
 The detector supplies no empirical candidate position covariance. The default
 is `position_covariance_valid=false` and JSON `position_covariance_px2=null`.

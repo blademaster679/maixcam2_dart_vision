@@ -3,6 +3,8 @@
 #include "dart/target_json.hpp"
 #include "dart/visual_motion.hpp"
 #include "dart/highfps_green.hpp"
+#include "dart/approach_pipeline.hpp"
+#include "dart/nv21_rgb_kernel.hpp"
 #include <algorithm>
 #include <chrono>
 #include <cmath>
@@ -17,9 +19,7 @@ uint64_t monotonic_us() {
 }
 uint8_t clip(int v) { return static_cast<uint8_t>(std::clamp(v,0,255)); }
 void rgb(int y, int v, int u, uint8_t *p) {
-    const int c=298*(y-16); u-=128; v-=128;
-    p[0]=clip((c+409*v+128)>>8); p[1]=clip((c-100*u-208*v+128)>>8);
-    p[2]=clip((c+516*u+128)>>8);
+    detail::nv21_rgb_pixel(y,v,u,p);
 }
 }
 void Nv21View::validate() const {
@@ -134,10 +134,8 @@ std::unique_ptr<maix::image::Image> nv21_rgb_region(const Nv21View &v,const Cand
         throw std::invalid_argument("invalid NV21 conversion ROI");
     auto image=std::make_unique<maix::image::Image>(r.width/step,r.height/step,maix::image::Format::FMT_RGB888);
     auto *dest=static_cast<uint8_t*>(image->data());
-    for(int y=r.y;y<r.y+r.height;y+=step) for(int x=r.x;x<r.x+r.width;x+=step) {
-        const auto *uv=v.vu+(y/2)*v.vu_stride+(x&~1);
-        rgb(v.y[y*v.y_stride+x],uv[0],uv[1],dest);dest+=3;
-    }
+    detail::nv21_rgb_region_to_buffer(v.y,v.vu,v.y_stride,v.vu_stride,
+        r.x,r.y,r.width,r.height,step,dest);
     return image;
 }
 void invalidate_uncalibrated(TargetEstimate &t) {
@@ -150,6 +148,7 @@ TargetEstimate predict_full180_output(const TargetEstimate &source,
     if(now<source.source_received_us) throw std::invalid_argument("output precedes source");
     auto t=source;
     t.pixel_measurement=PixelMeasurement{};
+    t.track=TrackContinuityEstimate{};
     if(config.npu.independent_position && !position)
         throw std::invalid_argument("missing source-time position snapshot");
     t.green=config.npu.independent_position ? position->estimate(now) : tracker.update(nullptr,now,config.detector.camera_model,false);
@@ -199,10 +198,23 @@ bool PixelMeasurementDelivery::transfer(TargetEstimate &output,
 }
 HighFpsPipeline::HighFpsPipeline(const ApplicationConfig &c,bool idle,bool stress,PipelineInputSource source,
     std::shared_ptr<TargetPoseValidator> validator):config_(c),idle_(idle),stress_(stress),input_source_(source),validator_(std::move(validator)) {
+    if(!std::isfinite(c.highfps.fast_full_verification_ms) || c.highfps.fast_full_verification_ms<1 || c.highfps.fast_full_verification_ms>1000)
+        throw std::invalid_argument("full verification period must be finite in1..1000ms");
+    if(c.highfps.fast_center && !c.highfps.async_fusion)
+        throw std::invalid_argument("fast center requires independent async fusion");
+    if(c.highfps.track_continuity && (!c.highfps.async_fusion || c.detector.control_prediction_max_age_ms<=0 ||
+       c.highfps.track_coast_max_age_ms<c.detector.control_prediction_max_age_ms || c.highfps.track_coast_max_age_ms>100))
+        throw std::invalid_argument("invalid async track continuity source-age limit");
     if(c.camera.width!=1344 || c.camera.height!=760 || c.camera.fps!=180 ||
        c.target_geometry.pose_enabled || c.detector.classical_interval_frames!=1 ||
        (c.npu.enabled && (!validator_ || !c.npu.center_only || c.npu.input_size!=320)))
         throw std::invalid_argument("full180 requires native 1344x760@180, per-observation detection and a 320 center-only validator when NPU is enabled");
+    if(c.highfps.async_fusion) {
+        if(!c.npu.enabled || !c.npu.independent_position)
+            throw std::invalid_argument("async fusion requires an independent center model");
+        approach_=std::make_unique<ApproachPipeline>(c,idle,stress,source,validator_);
+        return;
+    }
     vision_=std::thread(&HighFpsPipeline::vision_loop,this);
     try {
         control_=std::thread(&HighFpsPipeline::control_loop,this);
@@ -211,7 +223,9 @@ HighFpsPipeline::HighFpsPipeline(const ApplicationConfig &c,bool idle,bool stres
         vision_.join(); if(control_.joinable()) control_.join(); throw; }
 }
 HighFpsPipeline::~HighFpsPipeline(){finish();}
+bool HighFpsPipeline::failed() const { return approach_ ? approach_->failed() : failed_.load(); }
 void HighFpsPipeline::submit(std::shared_ptr<Nv21Frame> f) {
+    if(approach_) {approach_->submit(std::move(f));return;}
     const auto &metadata = f->metadata;
     bool accepted;
     {
@@ -233,6 +247,7 @@ void HighFpsPipeline::submit(std::shared_ptr<Nv21Frame> f) {
     if (accepted) frames_.publish(std::move(f));
 }
 void HighFpsPipeline::finish() {
+    if(approach_) {approach_->finish();return;}
     if(finished_) return;
     stopped_=true; frames_.close();
     if(vision_.joinable()) vision_.join();

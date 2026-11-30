@@ -8,6 +8,8 @@
 #include <vector>
 
 #include "maix_image.hpp"
+#include "dart/center_kalman.hpp"
+#include "dart/track_continuity.hpp"
 
 namespace dart {
 
@@ -170,6 +172,7 @@ struct TargetEstimate {
 
     GreenLightDetection green;
     PixelMeasurement pixel_measurement;
+    TrackContinuityEstimate track; // Separate estimate; never an image observation.
     ArmorDetection armor; // Reserved, always invalid; never a geometric inference.
     TargetPose pose;      // Reserved, always invalid in the green-only pipeline.
 
@@ -245,6 +248,7 @@ struct CameraModel {
 };
 
 struct DetectorConfig {
+    CenterKalmanConfig center_filter{};
     LabThreshold core_lab{70, 100, -90, -5, -40, 90};
     LabThreshold halo_lab{25, 100, -90, -3, -60, 100};
 
@@ -440,6 +444,11 @@ struct DebugSettings {
 };
 
 struct HighFpsScheduleConfig {
+    bool async_fusion = false;
+    bool fast_center = false; // Isolated confirmed-identity measurement experiment.
+    double fast_full_verification_ms = 33.334; // Rounded once to integer microseconds.
+    bool track_continuity = false;
+    int track_coast_max_age_ms = 60;
     int green_hz = 90;
     int armor_hz = 0; // Deprecated, accepted from old files but never scheduled.
     int search_hz = 30;

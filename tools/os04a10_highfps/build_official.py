@@ -57,7 +57,7 @@ def main():
   with (out/(object_name+'.log')).open('w') as log: subprocess.run(cmd,check=True,stdout=log,stderr=subprocess.STDOUT)
   compiles.append(cmd)
  if a.business:
-  sources=[HERE/'business_capture.cpp',*[Path('main/src').resolve()/n for n in ['config.cpp','green_detector.cpp','green_detector_core.cpp','target_fusion.cpp','target_json.cpp','visual_motion.cpp','nv21_pipeline.cpp','highfps_green.cpp','npu_pose_validator.cpp']]]
+  sources=[HERE/'business_capture.cpp',*[Path('main/src').resolve()/n for n in ['config.cpp','green_detector.cpp','green_detector_core.cpp','target_fusion.cpp','target_json.cpp','visual_motion.cpp','nv21_pipeline.cpp','approach_pipeline.cpp','highfps_green.cpp','npu_pose_validator.cpp']]]
   for source in sources:
    obj=out/('business_'+source.stem+'.o')
    cmd=[cxx,'-I'+str(out),*flags['CXX_DEFINES'],*flags['CXX_INCLUDES'],*flags['CXX_FLAGS'],'-O2','-g','-c',str(source),'-o',str(obj)]

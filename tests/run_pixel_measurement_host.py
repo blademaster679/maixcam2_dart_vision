@@ -26,7 +26,7 @@ def main():
     (build/'dart/async_frame.hpp').write_text('#pragma once\n#include <cstdint>\n#include <stdexcept>\n'+metadata+schedules,encoding='utf-8')
     original=(ROOT/'main/src/nv21_pipeline.cpp').read_text(encoding='utf-8')
     numeric=original[:original.index('HighFpsPipeline::HighFpsPipeline')]
-    for name in ('async_log','target_json','visual_motion','roi_scheduler','highfps_green'):
+    for name in ('async_log','target_json','visual_motion','roi_scheduler','highfps_green','approach_pipeline'):
         numeric=numeric.replace('#include "dart/'+name+'.hpp"\n','')
     derived=build/'nv21_numerical.cpp';derived.write_text(numeric+'\n} // namespace dart\n',encoding='utf-8')
     sources=[ROOT/'main/src'/name for name in ['config.cpp','green_detector.cpp','green_detector_core.cpp','target_fusion.cpp','target_json.cpp','visual_motion.cpp']]
@@ -40,6 +40,7 @@ def main():
     record=dict(passed=result.returncode==0,returncode=result.returncode,stdout=result.stdout,stderr=result.stderr,
         scope='Native numerical interface tests, original RGB image stub; no board, camera, NPU or asynchronous-service execution',
         original_nv21_source_sha256=hashlib.sha256((ROOT/'main/src/nv21_pipeline.cpp').read_bytes()).hexdigest(),
+        rgb_kernel_sha256=hashlib.sha256((ROOT/'main/include/dart/nv21_rgb_kernel.hpp').read_bytes()).hexdigest(),
         derived_numerical_sha256=hashlib.sha256(derived.read_bytes()).hexdigest(),command=command)
     if result.returncode==0:
         sample=json.loads(next(line[5:] for line in result.stdout.splitlines() if line.startswith('JSON:')))
