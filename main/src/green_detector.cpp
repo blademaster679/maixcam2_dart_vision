@@ -91,6 +91,209 @@ struct CoreBlob {
     float density = 0.0F;
     float roundness = 0.0F;
 };
+std::vector<CoreBlob> collect_saturated_core_blobs(
+    const uint8_t *rgb, int image_width, int image_height, const Rect &region,
+    const DetectorConfig &config)
+{
+    const int stride =
+        std::clamp(config.saturated_core_scan_stride_px, 1, 8);
+    const int region_width = region.x1 - region.x0;
+    const int region_height = region.y1 - region.y0;
+    if (rgb == nullptr || image_width <= 0 || image_height <= 0 ||
+        region_width <= 0 || region_height <= 0) {
+        return {};
+    }
+
+    const int grid_width = (region_width + stride - 1) / stride;
+    const int grid_height = (region_height + stride - 1) / stride;
+    const std::size_t grid_size =
+        static_cast<std::size_t>(grid_width) * grid_height;
+    const int threshold = std::clamp(
+        static_cast<int>(std::ceil(255.0 * config.min_core_brightness)), 1, 255);
+    std::vector<uint8_t> saturated(grid_size, 0);
+    std::vector<uint8_t> visited(grid_size, 0);
+    for (int grid_y = 0; grid_y < grid_height; ++grid_y) {
+        const int y = std::min(region.y1 - 1,
+                               region.y0 + grid_y * stride + stride / 2);
+        for (int grid_x = 0; grid_x < grid_width; ++grid_x) {
+            const int x = std::min(region.x1 - 1,
+                                   region.x0 + grid_x * stride + stride / 2);
+            const std::size_t offset =
+                (static_cast<std::size_t>(y) * image_width + x) * 3;
+            const int brightness =
+                (77 * rgb[offset] + 150 * rgb[offset + 1] +
+                 29 * rgb[offset + 2]) >>
+                8;
+            saturated[static_cast<std::size_t>(grid_y) * grid_width +
+                      grid_x] = brightness >= threshold ? 1 : 0;
+        }
+    }
+
+    struct Component {
+        int grid_count = 0;
+        int x0 = 0;
+        int y0 = 0;
+        int x1 = 0;
+        int y1 = 0;
+    };
+    std::vector<Component> components;
+    std::vector<int> stack;
+    for (int grid_y = 0; grid_y < grid_height; ++grid_y) {
+        for (int grid_x = 0; grid_x < grid_width; ++grid_x) {
+            const std::size_t start =
+                static_cast<std::size_t>(grid_y) * grid_width + grid_x;
+            if (saturated[start] == 0 || visited[start] != 0) {
+                continue;
+            }
+
+            int min_grid_x = grid_x;
+            int max_grid_x = grid_x;
+            int min_grid_y = grid_y;
+            int max_grid_y = grid_y;
+            int grid_count = 0;
+            visited[start] = 1;
+            stack.clear();
+            stack.push_back(static_cast<int>(start));
+            while (!stack.empty()) {
+                const int index = stack.back();
+                stack.pop_back();
+                const int current_x = index % grid_width;
+                const int current_y = index / grid_width;
+                min_grid_x = std::min(min_grid_x, current_x);
+                max_grid_x = std::max(max_grid_x, current_x);
+                min_grid_y = std::min(min_grid_y, current_y);
+                max_grid_y = std::max(max_grid_y, current_y);
+                ++grid_count;
+
+                for (int neighbor_y = std::max(0, current_y - 1);
+                     neighbor_y <= std::min(grid_height - 1, current_y + 1);
+                     ++neighbor_y) {
+                    for (int neighbor_x = std::max(0, current_x - 1);
+                         neighbor_x <=
+                         std::min(grid_width - 1, current_x + 1);
+                         ++neighbor_x) {
+                        if (neighbor_x == current_x &&
+                            neighbor_y == current_y) {
+                            continue;
+                        }
+                        const std::size_t neighbor =
+                            static_cast<std::size_t>(neighbor_y) *
+                                grid_width +
+                            neighbor_x;
+                        if (saturated[neighbor] != 0 &&
+                            visited[neighbor] == 0) {
+                            visited[neighbor] = 1;
+                            stack.push_back(static_cast<int>(neighbor));
+                        }
+                    }
+                }
+            }
+
+            const int original_x0 = region.x0 + min_grid_x * stride;
+            const int original_y0 = region.y0 + min_grid_y * stride;
+            const int original_x1 =
+                std::min(region.x1, region.x0 + (max_grid_x + 1) * stride);
+            const int original_y1 =
+                std::min(region.y1, region.y0 + (max_grid_y + 1) * stride);
+            const double minimum_area =
+                static_cast<double>(config.min_core_size_px) *
+                config.min_core_size_px;
+            if (static_cast<double>(original_x1 - original_x0) *
+                    (original_y1 - original_y0) <
+                minimum_area) {
+                continue;
+            }
+            components.push_back(
+                {grid_count, original_x0, original_y0, original_x1, original_y1});
+        }
+    }
+
+    constexpr std::size_t kMaxComponents = 32;
+    if (components.size() > kMaxComponents) {
+        std::partial_sort(
+            components.begin(), components.begin() + kMaxComponents,
+            components.end(),
+            [](const Component &left, const Component &right) {
+                return left.grid_count > right.grid_count;
+            });
+        components.resize(kMaxComponents);
+    }
+
+    std::vector<CoreBlob> cores;
+    cores.reserve(components.size());
+    for (const auto &component : components) {
+        const int x0 = std::max(region.x0, component.x0 - (stride - 1));
+        const int y0 = std::max(region.y0, component.y0 - (stride - 1));
+        const int x1 = std::min(region.x1, component.x1 + (stride - 1));
+        const int y1 = std::min(region.y1, component.y1 + (stride - 1));
+        int pixel_count = 0;
+        int min_x = image_width;
+        int min_y = image_height;
+        int max_x = -1;
+        int max_y = -1;
+        double sum_x = 0.0;
+        double sum_y = 0.0;
+        double sum_xx = 0.0;
+        double sum_yy = 0.0;
+        double sum_xy = 0.0;
+        for (int y = y0; y < y1; ++y) {
+            for (int x = x0; x < x1; ++x) {
+                const std::size_t offset =
+                    (static_cast<std::size_t>(y) * image_width + x) * 3;
+                const int brightness =
+                    (77 * rgb[offset] + 150 * rgb[offset + 1] +
+                     29 * rgb[offset + 2]) >>
+                    8;
+                if (brightness < threshold) {
+                    continue;
+                }
+                ++pixel_count;
+                min_x = std::min(min_x, x);
+                min_y = std::min(min_y, y);
+                max_x = std::max(max_x, x);
+                max_y = std::max(max_y, y);
+                sum_x += x;
+                sum_y += y;
+                sum_xx += static_cast<double>(x) * x;
+                sum_yy += static_cast<double>(y) * y;
+                sum_xy += static_cast<double>(x) * y;
+            }
+        }
+        if (pixel_count == 0) {
+            continue;
+        }
+
+        const int width = max_x - min_x + 1;
+        const int height = max_y - min_y + 1;
+        const double inverse_count = 1.0 / pixel_count;
+        const double center_x = sum_x * inverse_count;
+        const double center_y = sum_y * inverse_count;
+        const double variance_x =
+            std::max(0.0, sum_xx * inverse_count - center_x * center_x);
+        const double variance_y =
+            std::max(0.0, sum_yy * inverse_count - center_y * center_y);
+        const double covariance_xy =
+            sum_xy * inverse_count - center_x * center_y;
+        const double eigenvalue_difference = std::sqrt(std::max(
+            0.0, (variance_x - variance_y) * (variance_x - variance_y) +
+                     4.0 * covariance_xy * covariance_xy));
+        const double eigenvalue_max =
+            0.5 * (variance_x + variance_y + eigenvalue_difference);
+        const double eigenvalue_min = std::max(
+            0.0, 0.5 * (variance_x + variance_y - eigenvalue_difference));
+        const float roundness =
+            eigenvalue_max <= 1.0e-12
+                ? 1.0F
+                : static_cast<float>(std::sqrt(eigenvalue_min / eigenvalue_max));
+        const float density =
+            static_cast<float>(pixel_count) /
+            static_cast<float>(width * height);
+        cores.push_back({static_cast<float>(center_x),
+                         static_cast<float>(center_y), min_x, min_y, width,
+                         height, density, roundness});
+    }
+    return cores;
+}
 
 template <typename Value>
 struct IntegralPlane {
@@ -1395,6 +1598,52 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         throw std::runtime_error("RGB888 frame has an invalid data buffer");
     }
 
+    Rect search_region{0, 0, image_width, image_height};
+    if (config_.multiscale_capture_cone_only &&
+        config_.enable_capture_cone &&
+        config_.camera_model.principal_x >= 0.0F &&
+        config_.camera_model.principal_x < image_width &&
+        config_.camera_model.principal_y >= 0.0F &&
+        config_.camera_model.principal_y < image_height) {
+        constexpr float kPi = 3.14159265358979323846F;
+        const float cone_tangent = std::tan(
+            config_.capture_cone_deg * kPi / 180.0F);
+        const int radius_x = std::max(
+            1, static_cast<int>(std::ceil(
+                   cone_tangent * config_.camera_model.fx)));
+        const int radius_y = std::max(
+            1, static_cast<int>(std::ceil(
+                   cone_tangent * config_.camera_model.fy)));
+        search_region = clip_rect(
+            static_cast<int>(std::floor(
+                config_.camera_model.principal_x)) - radius_x,
+            static_cast<int>(std::floor(
+                config_.camera_model.principal_y)) - radius_y,
+            2 * radius_x + 1, 2 * radius_y + 1,
+            image_width, image_height);
+    }
+
+    const bool refresh_full_cone =
+        classical_detection_count_ == 0 ||
+        classical_detection_count_ % static_cast<uint64_t>(
+            config_.multiscale_full_refresh_interval) == 0;
+    if (tracker_.tracking_confirmed() && tracker_.missed_frames() == 0 &&
+        config_.multiscale_tracking_roi_radius_px > 0.0F &&
+        !refresh_full_cone) {
+        const int radius = static_cast<int>(std::ceil(std::max({
+            config_.multiscale_tracking_roi_radius_px, config_.gate_max_px,
+            config_.enable_lamp_appearance ? 1.5F * tracker_.predicted_size() : 0.0F})));
+        const Rect tracking_region = clip_rect(
+            static_cast<int>(std::floor(tracker_.predicted_x())) - radius,
+            static_cast<int>(std::floor(tracker_.predicted_y())) - radius,
+            2 * radius + 1, 2 * radius + 1,
+            image_width, image_height);
+        search_region.x0 = std::max(search_region.x0, tracking_region.x0);
+        search_region.y0 = std::max(search_region.y0, tracking_region.y0);
+        search_region.x1 = std::min(search_region.x1, tracking_region.x1);
+        search_region.y1 = std::min(search_region.y1, tracking_region.y1);
+    }
+
     std::vector<maix::image::Blob> halo_blobs;
     std::vector<maix::image::Blob> core_blobs;
     if (config_.enable_legacy_lab_candidates) {
@@ -1413,13 +1662,18 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
     }
 
     std::vector<CoreBlob> cores;
-    cores.reserve(core_blobs.size());
-    for (auto &blob : core_blobs) {
-        if (blob.w() > 0 && blob.h() > 0) {
-            cores.push_back({blob.cxf(), blob.cyf(), blob.x(), blob.y(),
-                             blob.w(), blob.h(), blob.density(),
-                             blob.roundness()});
+    if (config_.enable_legacy_lab_candidates) {
+        cores.reserve(core_blobs.size());
+        for (auto &blob : core_blobs) {
+            if (blob.w() > 0 && blob.h() > 0) {
+                cores.push_back({blob.cxf(), blob.cyf(), blob.x(), blob.y(),
+                                 blob.w(), blob.h(), blob.density(),
+                                 blob.roundness()});
+            }
         }
+    } else if (config_.enable_saturated_core_candidates) {
+        cores = collect_saturated_core_blobs(
+            rgb, image_width, image_height, search_region, config_);
     }
 
     std::vector<Candidate> candidates;
@@ -1626,52 +1880,6 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
     }
 
     if (config_.enable_normalized_multiscale) {
-        Rect search_region{0, 0, image_width, image_height};
-        if (config_.multiscale_capture_cone_only &&
-            config_.enable_capture_cone &&
-            config_.camera_model.principal_x >= 0.0F &&
-            config_.camera_model.principal_x < image_width &&
-            config_.camera_model.principal_y >= 0.0F &&
-            config_.camera_model.principal_y < image_height) {
-            constexpr float kPi = 3.14159265358979323846F;
-            const float cone_tangent = std::tan(
-                config_.capture_cone_deg * kPi / 180.0F);
-            const int radius_x = std::max(
-                1, static_cast<int>(std::ceil(
-                       cone_tangent * config_.camera_model.fx)));
-            const int radius_y = std::max(
-                1, static_cast<int>(std::ceil(
-                       cone_tangent * config_.camera_model.fy)));
-            search_region = clip_rect(
-                static_cast<int>(std::floor(
-                    config_.camera_model.principal_x)) - radius_x,
-                static_cast<int>(std::floor(
-                    config_.camera_model.principal_y)) - radius_y,
-                2 * radius_x + 1, 2 * radius_y + 1,
-                image_width, image_height);
-        }
-
-        const bool refresh_full_cone =
-            classical_detection_count_ == 0 ||
-            classical_detection_count_ % static_cast<uint64_t>(
-                config_.multiscale_full_refresh_interval) == 0;
-        if (tracker_.tracking_confirmed() && tracker_.missed_frames() == 0 &&
-            config_.multiscale_tracking_roi_radius_px > 0.0F &&
-            !refresh_full_cone) {
-            const int radius = static_cast<int>(std::ceil(std::max({
-                config_.multiscale_tracking_roi_radius_px, config_.gate_max_px,
-                config_.enable_lamp_appearance ? 1.5F * tracker_.predicted_size() : 0.0F})));
-            const Rect tracking_region = clip_rect(
-                static_cast<int>(std::floor(tracker_.predicted_x())) - radius,
-                static_cast<int>(std::floor(tracker_.predicted_y())) - radius,
-                2 * radius + 1, 2 * radius + 1,
-                image_width, image_height);
-            search_region.x0 = std::max(search_region.x0, tracking_region.x0);
-            search_region.y0 = std::max(search_region.y0, tracking_region.y0);
-            search_region.x1 = std::min(search_region.x1, tracking_region.x1);
-            search_region.y1 = std::min(search_region.y1, tracking_region.y1);
-        }
-
         std::vector<ScalePeak> peaks;
         peaks.reserve(64);
         if (config_.enable_sparse_component_search) {
@@ -1988,6 +2196,8 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
     // compact saturated cores as a second candidate source, but only when the
     // immediately surrounding ring is green. This rejects ordinary white
     // lights while preserving an accurate lamp center and apparent size.
+    // When legacy LAB candidates are disabled, saturated cores come from an
+    // RGB brightness scan within search_region, bounded by the ROI and stride.
     for (const auto &core : cores) {
         const int width = core.w;
         const int height = core.h;

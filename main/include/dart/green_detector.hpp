@@ -321,6 +321,8 @@ struct DetectorConfig {
     int multiscale_tracking_min_scan_step_px = 1;
     bool multiscale_capture_cone_only = false;
     float multiscale_tracking_roi_radius_px = 0.0F;
+    // Sample spacing for saturated-core RGB scanning, in pixels.
+    int saturated_core_scan_stride_px = 2;
     int multiscale_full_refresh_interval = 1;
     float min_normalized_green_response = 0.045F;
     float min_normalized_inner_brightness = 0.06F;

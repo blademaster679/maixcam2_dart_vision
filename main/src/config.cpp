@@ -182,6 +182,10 @@ void validate(const ApplicationConfig &config)
     if (config.detector.sample_grid <= 0 || config.detector.ring_margin_px < 0) {
         throw std::runtime_error("sampling settings are invalid");
     }
+    if (config.detector.saturated_core_scan_stride_px < 1 ||
+        config.detector.saturated_core_scan_stride_px > 8) {
+        throw std::runtime_error("saturated core scan stride must be in [1, 8] pixels");
+    }
     if (config.detector.max_green_candidates <= 0 ||
         config.detector.classical_interval_frames <= 0 ||
         config.detector.multiscale_downsample <= 0 ||
@@ -457,6 +461,7 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "performance.multiscale_tracking_min_scan_step_px") config.detector.multiscale_tracking_min_scan_step_px = parse_int(key, value);
         else if (key == "performance.multiscale_capture_cone_only") config.detector.multiscale_capture_cone_only = parse_bool(key, value);
         else if (key == "performance.multiscale_tracking_roi_radius_px") config.detector.multiscale_tracking_roi_radius_px = parse_float(key, value);
+        else if (key == "performance.saturated_core_scan_stride_px") config.detector.saturated_core_scan_stride_px = parse_int(key, value);
         else if (key == "performance.multiscale_full_refresh_interval") config.detector.multiscale_full_refresh_interval = parse_int(key, value);
         else if (key == "multiscale.min_green_response") config.detector.min_normalized_green_response = parse_float(key, value);
         else if (key == "multiscale.min_inner_brightness") config.detector.min_normalized_inner_brightness = parse_float(key, value);

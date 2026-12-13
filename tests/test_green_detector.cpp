@@ -384,6 +384,100 @@ void test_tracking_only_contrast_relaxation()
           "low-contrast distractor is rejected while the prior track coasts");
 }
 
+dart::DetectorConfig saturated_core_test_config()
+{
+    dart::DetectorConfig config;
+    config.enable_legacy_lab_candidates = false;
+    config.enable_normalized_multiscale = false;
+    config.enable_saturated_core_candidates = true;
+    // Disable the default narrow capture cone so the synthetic frame is fully
+    // inside the search region.
+    config.enable_capture_cone = false;
+    config.min_core_size_px = 3.0F;
+    config.min_core_brightness = 0.88F;
+    config.min_core_ring_green_dominance = 0.04F;
+    config.center_prior_radius_px = 30.0F;
+    config.initial_size_reference_px = 12.0F;
+    config.weight_center_prior = 1.0F;
+    config.weight_initial_size = 0.3F;
+    config.camera_model.principal_x = 50.0F;
+    config.camera_model.principal_y = 40.0F;
+    return config;
+}
+
+void test_saturated_core_without_legacy_lab()
+{
+    const auto config = saturated_core_test_config();
+
+    maix::image::Image image(100, 80);
+    image.fill_rect(0, 0, 100, 80, 20, 20, 20);
+    image.fill_rect(38, 28, 24, 24, 0, 255, 0);
+    image.fill_rect(45, 35, 10, 10, 255, 255, 255);
+    image.set_blobs({}, {});
+
+    dart::GreenLightDetector detector(config);
+    detector.process(image, 1000000);
+    detector.process(image, 1016667);
+    const auto result = detector.process(image, 1033334);
+    check(result.valid,
+          "saturated core is found without legacy LAB blobs");
+    check(std::fabs(result.center_x - 49.5F) < 1.0F &&
+              std::fabs(result.center_y - 39.5F) < 1.0F,
+          "scanned saturated core supplies the lamp center");
+    check(result.bbox_w == 10 && result.bbox_h == 10,
+          "scanned saturated core supplies the lamp bounds");
+    check(!detector.last_candidates().empty() &&
+              detector.last_candidates().front().saturated_core,
+          "scanned white core is marked as a saturated-core candidate");
+}
+
+void test_isolated_white_spot_is_not_green_lamp()
+{
+    const auto config = saturated_core_test_config();
+    const auto check_rejected = [&config](maix::image::Image &image,
+                                          const std::string &description) {
+        dart::GreenLightDetector detector(config);
+        detector.process(image, 1000000);
+        detector.process(image, 1016667);
+        const auto result = detector.process(image, 1033334);
+        check(!result.valid, description + " does not validate a lamp");
+        check(detector.last_candidates().empty(),
+              description + " produces no saturated-core candidate");
+    };
+
+    maix::image::Image white_spot(100, 80);
+    white_spot.fill_rect(0, 0, 100, 80, 20, 20, 20);
+    white_spot.fill_rect(45, 35, 10, 10, 255, 255, 255);
+    white_spot.set_blobs({}, {});
+    check_rejected(white_spot, "isolated white spot");
+
+    maix::image::Image red_halo(100, 80);
+    red_halo.fill_rect(0, 0, 100, 80, 20, 20, 20);
+    red_halo.fill_rect(38, 28, 24, 24, 255, 0, 0);
+    red_halo.fill_rect(45, 35, 10, 10, 255, 255, 255);
+    red_halo.set_blobs({}, {});
+    check_rejected(red_halo, "white spot with a red halo");
+}
+
+void test_legacy_off_and_saturated_off_has_no_core_candidates()
+{
+    auto config = saturated_core_test_config();
+    config.enable_saturated_core_candidates = false;
+
+    maix::image::Image image(100, 80);
+    image.fill_rect(0, 0, 100, 80, 20, 20, 20);
+    image.fill_rect(38, 28, 24, 24, 0, 255, 0);
+    image.fill_rect(45, 35, 10, 10, 255, 255, 255);
+    image.set_blobs({}, {});
+
+    dart::GreenLightDetector detector(config);
+    detector.process(image, 1000000);
+    detector.process(image, 1016667);
+    const auto result = detector.process(image, 1033334);
+    check(!result.valid && detector.last_candidates().empty(),
+          "no candidates are produced when legacy LAB and saturated cores are disabled");
+}
+
 void test_saturated_core_with_green_ring()
 {
     dart::DetectorConfig config;
@@ -1090,6 +1184,9 @@ int main()
     test_short_occlusion_and_multiple_candidates();
     test_tracking_only_contrast_relaxation();
     test_saturated_core_with_green_ring();
+    test_saturated_core_without_legacy_lab();
+    test_isolated_white_spot_is_not_green_lamp();
+    test_legacy_off_and_saturated_off_has_no_core_candidates();
     test_normalized_multiscale_and_capture_cone();
     test_immediate_full_cone_reacquire();
     test_npu_gate_and_control_prediction_budget();
