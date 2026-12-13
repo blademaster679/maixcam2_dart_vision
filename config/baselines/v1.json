@@ -6,11 +6,11 @@
   "source_sha256": {
     "main/src/config.cpp": "16c28b6c329b561dcaa82654e31ee97ed7aa5d1956ede1880fd06d3f86e1a41c",
     "main/src/green_detector.cpp": "792d0121663fd9e4a2f48723b554333142af2acd33966f66cdd94113c2f19879",
-    "main/src/green_detector_core.cpp": "b11fbefd53e55a469cf090ecfb8ac1c4cdcd815832ead7ddcf322d96c2a46191",
-    "main/src/highfps_green.cpp": "ddc446dee5a3945a3a47d6d0ef2148da07e3580b3976ed58686b0c2fe3bf6e64",
+    "main/src/green_detector_core.cpp": "bb146ea440e351d6bd3c6fd27eba421de8ab20b02d7aa626706ef73ed7d9b555",
+    "main/src/highfps_green.cpp": "da620a782534d72bdaa3d1c6f485a27f2210c8e620ab4be4afadccf682d3a7d6",
     "main/src/npu_pose_validator.cpp": "1b5638cac2f942a7442b515cf052f4d72d8039b58002a570f990a0dc0700bcc8",
     "main/src/nv21_pipeline.cpp": "72d0886808809306e430c4a0edf87c00b5184ef250b0ee83132dc35df43f57f3",
-    "main/src/target_fusion.cpp": "9c847e0b9ab7f462e46d518fddc975cc01f799d50063e7541fe801fe23d79425",
+    "main/src/target_fusion.cpp": "19c5be804b9bc0038b685bd0ddcac0e818b5bdf8a66a3a995964c8a8f4ac0de7",
     "main/src/target_json.cpp": "348f7686f3649aef3691acc166e9a0c5751b465b3ddefe1d71461dfc3a0a6edc",
     "main/src/visual_motion.cpp": "c39046850aefede8cda03b1ce61c7139f96a509019e92d85c7e4e621883053a9",
     "tools/full180_v6/board_full_replay.cpp": "88b89d47c6654420e52eee78126ec8a6d308b4257d868a5d5995ac3b5c5d9e65",
@@ -33,12 +33,12 @@
     "tools/full180_v6/range_lut.hpp": "2b5bca596d1ab6042be4e868aa4d7868538d7a0fed28810f469d84a4beaaf169"
   },
   "test_source_sha256": {
-    "tests/test_highfps_model.cpp": "1750303a93565f6095106719d9152aeeb331cca32d6e4cb0783398b4c8f19874",
+    "tests/test_highfps_model.cpp": "aca30b48a8b50f0a23e0f72d9366c354a2047acf7aa13b4a46af31728624ac3f",
     "tests/test_nv21_proposals.cpp": "e1019c236e28871dc2000801beb3859136844ae2bd190ddfe870c33c2b777d02"
   },
   "configuration": {
     "file": "config/green_detector_full180_competition.conf",
-    "sha256": "42a9d45386c3c07ef1dddc14eb54db265d96d93c5f3a6f377fcbed83d75f9e1b",
+    "sha256": "e80febb6690dfa01186ef1a324bbab2b5b543a583dc92f80252902926ad4757c",
     "values_without_model_path_sha256": "73154aad2f0448ca23189412d1be6708bf66fb189416f25863ab1101c0e97226",
     "model_path": "./models/runtime/dart_target_pose.mud",
     "reference_replay_sha256": "bb69a655fe70ea793b10a3e03a70374bcbb2dbc50dde40ba75287c5f4f0f859f",
