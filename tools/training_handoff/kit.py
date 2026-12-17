@@ -141,8 +141,8 @@ def validate_review(row,task):
 
 WEB_EVENT_REQUIRED_FIELDS={'event_id','task_id','annotator','ts_utc','status','targets','distractors',
     'exclude_reason','flag_unsure','note','revoked'}
-WEB_EVENT_OPTIONAL_FIELDS={'revokes_event_id','site_source'}
-WEB_TASK_ID=re.compile(r'c([1-9][0-9]*)_f([0-9]{6,})')
+WEB_EVENT_OPTIONAL_FIELDS={'revokes_event_id','site_source','client_event_id'}
+WEB_TASK_ID=re.compile(r'[A-Za-z0-9][A-Za-z0-9_-]{0,127}')
 WEB_TS_UTC=re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?(?:Z|[+]00:00)')
 
 def _duplicate_json_key(pairs):
@@ -164,8 +164,15 @@ def _web_task_index(work):
         require(isinstance(task,dict),'tasks.json 中存在无效任务。')
         clip=task.get('clip');frame=task.get('frame');ident=task.get('id')
         require(type(clip) is int and clip>0 and type(frame) is int and frame>=0,'tasks.json 中的 clip/frame 无效。')
-        expected_internal=f'clip{clip}_f{frame:06d}';web_id=f'c{clip}_f{frame:06d}'
-        require(ident==expected_internal,'tasks.json 中的任务id与clip/frame不一致：'+str(ident))
+        require(isinstance(ident,str) and bool(ident),'tasks.json 中的任务id无效。')
+        expected_internal=f'clip{clip}_f{frame:06d}'
+        if 'web_task_id' in task:
+            web_id=task['web_task_id']
+            require(isinstance(web_id,str) and WEB_TASK_ID.fullmatch(web_id) is not None,
+                'tasks.json 中的 web_task_id 格式无效：'+ident)
+        else:
+            require(ident==expected_internal,'tasks.json 中的任务id与clip/frame不一致：'+str(ident))
+            web_id=f'c{clip}_f{frame:06d}'
         require(type(task.get('width')) is int and task['width']>0 and type(task.get('height')) is int and task['height']>0,
             'tasks.json 中的图像尺寸无效：'+ident)
         require(web_id not in result and ident not in internal,'tasks.json 中存在重复任务：'+web_id)
@@ -227,7 +234,7 @@ def _parse_web_annotations(raw,task_index):
         task_id=row.get('task_id');task=None
         match=WEB_TASK_ID.fullmatch(task_id) if isinstance(task_id,str) else None
         if not match:
-            error('task_id 格式必须为 c{clip}_f{frame:06d}。')
+            error('task_id 格式必须符合网页任务ID约定。')
         else:
             task=task_index.get(task_id)
             if task is None:error('未知 task_id：'+task_id)
@@ -289,6 +296,11 @@ def _parse_web_annotations(raw,task_index):
         if not isinstance(row.get('note'),str):error('note 必须是字符串。')
         if 'site_source' in row and (not isinstance(row['site_source'],str) or not row['site_source'].strip()):
             error('site_source 必须是非空字符串。')
+        if 'client_event_id' in row:
+            client_event_id=row['client_event_id']
+            if (not isinstance(client_event_id,str) or not client_event_id or len(client_event_id)>128 or
+                    any(ord(ch)<32 or 127<=ord(ch)<=159 for ch in client_event_id)):
+                error('client_event_id 必须是非空、无控制字符且最长128字符的字符串。')
         if 'revokes_event_id' in row:
             reference=row['revokes_event_id']
             if not isinstance(reference,str) or not reference.strip() or reference!=reference.strip():
@@ -444,13 +456,19 @@ def import_web(args):
         if unsure_override:
             reason=f'网页“拿不准”标记（原事件状态：{web_status}）'
         targets=[dict(bbox=target['box'],center=target['center']) for target in row['targets']]
+        source=task.get('source')
+        if source is not None:
+            require(isinstance(source,dict),'tasks.json 中的 source 格式不正确：'+task['id'])
+            source=dict(source)
         review=dict(id=task['id'],status=status,kind='positive' if web_status=='target' else
             'negative' if web_status=='no_target' else None,origin='human_web_annotation_import',
             reviewer=row['annotator'],reviewed_at=row['ts_utc'],targets=targets,
             distractors=row['distractors'],reason=reason,image_sha256=image_hashes[task_id],
-            event_id=row['event_id'],web_task_id=row['task_id'],web_status=web_status,
+            event_id=row['event_id'],client_event_id=row.get('client_event_id'),
+            web_task_id=row['task_id'],web_status=web_status,
             web_exclude_reason=row['exclude_reason'],annotations_sha256=digest,import_key=import_key,
-            site_source=row.get('site_source'),flag_unsure=row['flag_unsure'],
+            site_source=row.get('site_source'),source=source,exposure_us=task.get('exposure_us'),
+            exposure_source=task.get('exposure_source'),flag_unsure=row['flag_unsure'],
             include_unsure=include_unsure,note=row['note'],revoked=row['revoked'])
         validate_review(review,task);imported_reviews[task['id']]=review
     stats=_web_import_stats(events,revoked_ids,final_events,imported_reviews,include_unsure)
@@ -775,32 +793,38 @@ def export_web(args):
     work,_=project(args.work)
     destination=Path(args.output).expanduser().resolve()
     require(not destination.exists() and not destination.is_symlink(),'导出目录已存在。')
-    rows=tasks(work);done=reviews(work);hashes=load(work/'frame_hashes.json')
+    _,internal_tasks=_web_task_index(work)
+    done=reviews(work);hashes=load(work/'frame_hashes.json')
     require(isinstance(done,dict),'reviews.json格式不正确。')
     require(isinstance(hashes,dict),'frame_hashes.json格式不正确。')
-    seen_ids=set();seen_task_ids=set();pending=[]
-    for task in rows:
-        require(isinstance(task,dict),'任务格式不正确。')
-        ident=task.get('id')
-        require(isinstance(ident,str) and ident,'任务缺少有效id。')
-        require(ident not in seen_ids,'重复任务id：'+ident);seen_ids.add(ident)
-        clip=task.get('clip');frame=task.get('frame')
-        require(type(clip) is int and clip>0 and type(frame) is int and frame>=0,'任务的clip或frame_index无效：'+ident)
-        web_id=f'c{clip}_f{frame:06d}'
-        require(web_id not in seen_task_ids,'重复task_id：'+web_id);seen_task_ids.add(web_id)
+    pending=[]
+    for task in internal_tasks.values():
+        ident=task['id'];clip=task['clip'];frame=task['frame']
+        web_id=task.get('web_task_id',f'c{clip}_f{frame:06d}')
         if done.get(ident):continue
         image=task.get('image')
         require(isinstance(image,str) and image.lower().endswith('.png'),'待审核任务必须引用serve使用的PNG：'+ident)
         source=frame_path(work,task)
         require(source.is_file(),'待审核图片缺失：'+ident)
         require(hashes.get(ident)==sha(source),'待审核图片哈希不匹配：'+ident)
-        width=task.get('width');height=task.get('height');exposure_us=task.get('exposure_us')
-        require(type(width) is int and width>0 and type(height) is int and height>0 and
-                type(exposure_us) is int and exposure_us>=0,'任务图像尺寸或曝光值无效：'+ident)
+        width=task['width'];height=task['height'];exposure_us=task.get('exposure_us')
+        require(type(exposure_us) is int and exposure_us>=0,'任务图像尺寸或曝光值无效：'+ident)
         reasons=task.get('reasons')
         require(isinstance(reasons,list) and all(isinstance(reason,str) for reason in reasons),'任务原因格式不正确：'+ident)
+        public_metadata={}
+        if 'source' in task:
+            source_metadata=task['source']
+            require(isinstance(source_metadata,dict),'任务source格式不正确：'+ident)
+            source_fields={'source_date':'date','aircraft':'aircraft','flight_index':'flight_index',
+                'run_alias':'run_alias','source_ns':'source_ns','time_s':'time_s'}
+            for public_field,source_field in source_fields.items():
+                if source_field in source_metadata:public_metadata[public_field]=source_metadata[source_field]
+        if 'exposure_source' in task:
+            exposure_source=task['exposure_source']
+            require(isinstance(exposure_source,str) and bool(exposure_source),'任务exposure_source格式不正确：'+ident)
+            public_metadata['exposure_source']=exposure_source
         pending.append(dict(task_id=web_id,clip=clip,frame_index=frame,image=source,width=width,height=height,
-            exposure_us=exposure_us,reason='; '.join(reasons)))
+            exposure_us=exposure_us,reason='; '.join(reasons),public_metadata=public_metadata))
     ffmpeg=shutil.which('ffmpeg') if pending else None
     require(not pending or ffmpeg,'找不到 ffmpeg；请先安装 FFmpeg 并加入 PATH。')
     destination.parent.mkdir(parents=True,exist_ok=True)
@@ -814,8 +838,10 @@ def export_web(args):
             subprocess.run(command,check=True)
             require(target.is_file() and target.stat().st_size>=3,'FFmpeg未生成JPEG：'+task['task_id'])
             with target.open('rb') as image_file:require(image_file.read(3)==b'\xff\xd8\xff','FFmpeg输出不是JPEG：'+task['task_id'])
-            manifest_tasks.append(dict(task_id=task['task_id'],clip=task['clip'],frame_index=task['frame_index'],
-                image=relative,width=task['width'],height=task['height'],exposure_us=task['exposure_us'],reason=task['reason']))
+            manifest_task=dict(task_id=task['task_id'],clip=task['clip'],frame_index=task['frame_index'],
+                image=relative,width=task['width'],height=task['height'],exposure_us=task['exposure_us'],reason=task['reason'])
+            manifest_task.update(task['public_metadata'])
+            manifest_tasks.append(manifest_task)
         save(stage/'manifest.json',dict(version=1,created_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),tasks=manifest_tasks))
         stage.rename(destination)
     print('网页标注任务已导出：'+str(destination))

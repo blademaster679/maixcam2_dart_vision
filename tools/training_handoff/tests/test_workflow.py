@@ -33,7 +33,7 @@ class WorkflowTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()):kit.build(argparse.Namespace(work=self.work,primary_ratio=.8,seed=7))
     def web_event(self,task,status='target',event_id='event-1',**overrides):
         box=[100.25,200.5,140.75,240.125];center=[120.5,220.25]
-        row=dict(event_id=event_id,task_id=f'c{task["clip"]}_f{task["frame"]:06d}',
+        row=dict(event_id=event_id,task_id=task.get('web_task_id',f'c{task["clip"]}_f{task["frame"]:06d}'),
             annotator='SYNTHETIC_WEB_ANNOTATOR',ts_utc='2026-12-17T01:02:03.123Z',status=status,
             targets=[dict(box=box,center=center)] if status=='target' else [],
             distractors=[[10,20,30,40]],exclude_reason='synthetic exclusion' if status=='excluded' else '',
@@ -48,6 +48,25 @@ class WorkflowTests(unittest.TestCase):
         with contextlib.redirect_stdout(io.StringIO()) as output:
             kit.import_web(argparse.Namespace(work=self.work,annotations=path,include_unsure=include_unsure))
         return json.loads(output.getvalue())
+    def export_web_fixture(self,destination):
+        def write_synthetic_jpeg(command,check=True):
+            Path(command[-1]).write_bytes(b'\xff\xd8\xff\xd9')
+        with patch.object(kit.shutil,'which',return_value='synthetic-ffmpeg'), \
+                patch.object(kit.subprocess,'run',side_effect=write_synthetic_jpeg), \
+                contextlib.redirect_stdout(io.StringIO()):
+            kit.export_web(argparse.Namespace(work=self.work,output=destination))
+        return kit.load(destination/'manifest.json')
+    def install_explicit_task(self):
+        task=copy.deepcopy(kit.tasks(self.work)[0]);old_id=task['id']
+        ident='fl1200_d1204_a02_r01_f000536'
+        task.update(id=ident,web_task_id=ident,frame=536,exposure_source='flight_camera_config',
+            source=dict(date='2026-12-04',aircraft='a02',flight_index=1,run_alias='r01',
+                run_key='PRIVATE_RUN_KEY_SHOULD_NOT_LEAK',source_ns=1733270400000000000,time_s=536/180))
+        task['source_path']='D:/private/task_sources/PRIVATE_VIDEO_PATH_SHOULD_NOT_LEAK.mp4'
+        task['machine_prediction']=dict(box=[901.125,902.25,903.5,904.75],center=[905.125,906.25],score=0.987654)
+        hashes=kit.load(self.work/'frame_hashes.json');hashes[ident]=hashes.pop(old_id)
+        kit.save(self.work/'frame_hashes.json',hashes);kit.save(self.work/'tasks.json',[task])
+        return task
     def test_training_is_blocked_before_any_review_without_importing_torch(self):
         result=subprocess.run([sys.executable,str(Path(kit.__file__)),'train','--work',str(self.work),'--stage','1','--dry-run'],capture_output=True,text=True)
         self.assertEqual(result.returncode,3);self.assertIn('HUMAN_ACTION_REQUIRED',result.stderr)
@@ -120,7 +139,32 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(row,dict(task_id='c31_f000000',clip=31,frame_index=0,image='images/c31_f000000.jpg',
             width=1344,height=760,exposure_us=2500,reason='synthetic first reason; synthetic second reason'))
         image=destination/row['image'];self.assertTrue(image.read_bytes().startswith(b'\xff\xd8\xff'))
-        decoded=kit.read_image(image);self.assertEqual(tuple(decoded.shape[:2]),(760,1344))
+        decoded=kit.read_image(image);        self.assertEqual(tuple(decoded.shape[:2]),(760,1344))
+
+    def test_legacy_web_task_ids_remain_compatible_for_export_and_import(self):
+        task=kit.tasks(self.work)[0];kit.save(self.work/'tasks.json',[task])
+        manifest=self.export_web_fixture(self.work/'legacy web export')
+        self.assertEqual(manifest['tasks'][0]['task_id'],'c31_f000000')
+        path=self.write_web_events([self.web_event(task,event_id='legacy-id-event')])
+        self.import_web(path)
+        review=kit.reviews(self.work)[task['id']]
+        self.assertEqual(review['web_task_id'],'c31_f000000')
+
+    def test_export_web_uses_explicit_flight_id_and_only_public_source_metadata(self):
+        task=self.install_explicit_task()
+        manifest=self.export_web_fixture(self.work/'explicit flight export')
+        row=manifest['tasks'][0]
+        self.assertEqual(row['task_id'],'fl1200_d1204_a02_r01_f000536')
+        self.assertEqual(row['frame_index'],536)
+        self.assertEqual(set(row),{'task_id','clip','frame_index','image','width','height','exposure_us','reason',
+            'source_date','aircraft','flight_index','run_alias','source_ns','time_s','exposure_source'})
+        self.assertEqual({key:row[key] for key in ('source_date','aircraft','flight_index','run_alias','source_ns','time_s',
+            'exposure_source')},dict(source_date='2026-12-04',aircraft='a02',flight_index=1,run_alias='r01',
+                source_ns=1733270400000000000,time_s=536/180,exposure_source='flight_camera_config'))
+        public_json=json.dumps(manifest,ensure_ascii=False)
+        for private_value in ('PRIVATE_RUN_KEY_SHOULD_NOT_LEAK','PRIVATE_VIDEO_PATH_SHOULD_NOT_LEAK',
+            'machine_prediction','box','center','score','901.125','0.987654'):
+            self.assertNotIn(private_value,public_json)
 
     def test_export_web_rejects_duplicate_ids_missing_images_and_bad_hashes(self):
         task=kit.tasks(self.work)[0];duplicate=copy.deepcopy(task);duplicate['id']=self.labels[1]['id']
@@ -192,6 +236,49 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(metadata['event_count'],3);self.assertEqual(metadata['imports'][0]['include_unsure'],False)
         self.assertEqual(len((self.work/'review_history.jsonl').read_text(encoding='utf-8').splitlines()),3)
 
+    def test_import_web_roundtrips_explicit_flight_id_and_local_source_metadata(self):
+        task=self.install_explicit_task()
+        forged=self.web_event(task,event_id='forged-source-event',
+            source=dict(date='2099-01-01',aircraft='fake',run_key='FORGED'))
+        forged_path=self.write_web_events([forged],'forged-source.jsonl')
+        with self.assertRaisesRegex(kit.KitError,'未知字段：source'):
+            self.import_web(forged_path)
+        self.assertFalse((self.work/'web_imports').exists())
+        client_event_id='c'*128
+        event=self.web_event(task,event_id='server-event-id',client_event_id=client_event_id)
+        path=self.write_web_events([event],'explicit-flight.jsonl')
+        self.import_web(path)
+        review=kit.reviews(self.work)[task['id']]
+        self.assertEqual(review['id'],'fl1200_d1204_a02_r01_f000536')
+        self.assertEqual(review['web_task_id'],'fl1200_d1204_a02_r01_f000536')
+        self.assertEqual(review['source'],task['source'])
+        self.assertEqual(review['exposure_us'],task['exposure_us'])
+        self.assertEqual(review['exposure_source'],task['exposure_source'])
+        self.assertEqual(review['event_id'],'server-event-id')
+        self.assertEqual(review['client_event_id'],client_event_id)
+        history=(self.work/'review_history.jsonl').read_text(encoding='utf-8')
+        self.assertIn(client_event_id,history)
+
+    def test_import_web_rejects_invalid_client_event_ids(self):
+        tasks=kit.tasks(self.work)[:3]
+        events=[self.web_event(tasks[0],event_id='empty-client-id',client_event_id=''),
+            self.web_event(tasks[1],event_id='long-client-id',client_event_id='x'*129),
+            self.web_event(tasks[2],event_id='control-client-id',client_event_id='bad\\x1fid')]
+        path=self.write_web_events(events,'invalid-client-ids.jsonl')
+        with self.assertRaises(kit.KitError) as caught:self.import_web(path)
+        self.assertIn('client_event_id',str(caught.exception))
+        self.assertFalse((self.work/'web_imports').exists())
+        self.assertFalse((self.work/'review_history.jsonl').exists())
+
+    def test_import_web_rejects_explicit_flight_id_when_image_hash_changes(self):
+        task=self.install_explicit_task()
+        hashes=kit.load(self.work/'frame_hashes.json');hashes[task['id']]='0'*64
+        kit.save(self.work/'frame_hashes.json',hashes)
+        path=self.write_web_events([self.web_event(task,event_id='bad-explicit-hash')],'bad-explicit-hash.jsonl')
+        with self.assertRaisesRegex(kit.KitError,'哈希不匹配'):
+            self.import_web(path)
+        self.assertFalse((self.work/'web_imports').exists())
+
     def test_import_web_does_not_overwrite_a_local_browser_review(self):
         task=kit.tasks(self.work)[0];local=copy.deepcopy(self.labels[0])
         kit.save(self.work/'reviews.json',{task['id']:local})
@@ -246,6 +333,7 @@ class WorkflowTests(unittest.TestCase):
         message=str(caught.exception)
         for line_number in range(1,15):self.assertIn(f'第{line_number}行',message)
         self.assertIn('event_id 重复',message);self.assertIn('未知 task_id',message)
+        self.assertIn('未知字段：unexpected',message)
         self.assertIn('正面积',message);self.assertIn('center',message)
         self.assertIn('有限数值',message);self.assertIn('非有限 JSON 数值',message)
         self.assertEqual((self.work/'reviews.json').read_bytes(),original)

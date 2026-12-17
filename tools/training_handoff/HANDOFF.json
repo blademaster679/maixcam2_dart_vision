@@ -84,6 +84,7 @@
           "site_source"
         ],
         "source_field_rule": "site_source可选；出现时必须为非空字符串；不接受source别名。",
+        "client_event_id_rule": "client_event_id可选（真实网站事件格式）；出现时必须为非空字符串、不含控制字符、最长128字符，原样追溯；不要求等于服务器生成的event_id；其他未知字段仍拒绝。kit.py import-web已接受并严格校验该字段；合成真实事件格式测试已通过。",
         "status_values": [
           "target",
           "no_target",
@@ -114,6 +115,76 @@
       },
       "pending_blocks_build": true
     }
+  },
+  "flight_batch_20261204_05": {
+    "status": "built_not_published",
+    "built": true,
+    "built_task_count": 1200,
+    "built_flight_count": 38,
+    "manifest_sha256": "51368f2782a6630a6a8dc6dd824ce2ee5797a641f9194863b1644595243806be",
+    "published": false,
+    "source_scope": "2026-12-04至05的38发实飞全幅H.264 MP4（1344x760），不含未确认记录与台架数据",
+    "root": "label_web_out/flight_20261204_05_1200",
+    "public_pack": "label_web_out/flight_20261204_05_1200/tasks_pack",
+    "work": "label_web_out/flight_20261204_05_1200/work",
+    "private_source_map": "label_web_out/flight_20261204_05_1200/private/task_sources.jsonl",
+    "preserved_old_pack": "label_web_out/tasks_pack",
+    "preserved_old_workspace": "label_web_out/kit_work",
+    "build_command": "python tools/training_handoff/build_flight1200.py [--output-root PATH] [--run-map PATH] [--review54 PATH] [--ssim-threshold FLOAT]",
+    "build_command_status": "已运行并生成上述记录；脚本已落盘；命令的相对路径基准未经确认",
+    "build_default_output_root": "label_web_out/flight_20261204_05_1200",
+    "build_outputs": ["work/", "tasks_pack/", "private/task_sources.jsonl", "根级构建清单（用于幂等核验）"],
+    "task_count_required": 1200,
+    "id_prefix": "fl1200_",
+    "id_format_suggested": "fl1200_d1204_a02_r01_f000536",
+    "clip": "38发冻结映射得到的正整数稳定别名",
+    "frame_fields": "frame与frame_index均为MP4零基帧号",
+    "web_task_id": {
+      "explicit_for_new_tasks": true,
+      "pattern": "[A-Za-z0-9][A-Za-z0-9_-]{0,127}",
+      "unique_in_batch": true,
+      "legacy_without_field": "c{clip}_f{frame:06d}",
+      "legacy_ids_c31_to_c37_remain_valid": true,
+      "import_lookup": "按web_task_id查映射，不用旧ID正则限定"
+    },
+    "tasks_json_new_task_fields": [
+      "id",
+      "web_task_id",
+      "clip",
+      "frame",
+      "image",
+      "width",
+      "height",
+      "split",
+      "exposure_us",
+      "exposure_source",
+      "reasons",
+      "source"
+    ],
+    "tasks_json_source_object_fields": ["date", "aircraft", "flight_index", "run_alias", "run_key", "source_ns", "time_s"],
+    "public_manifest_trace_fields": [
+      "source_date",
+      "aircraft",
+      "flight_index",
+      "run_alias",
+      "source_ns",
+      "time_s",
+      "exposure_source"
+    ],
+    "public_manifest_forbidden": ["绝对路径", "原始run名", "机器框", "坐标", "分数"],
+    "exposure": {
+      "field": "exposure_us",
+      "meaning": "发次级相机设置，不是逐帧真值",
+      "source_field": "exposure_source",
+      "unknown_value": {"exposure_us": 0, "exposure_source": "unknown"},
+      "page_text_when_unknown": "未核实",
+      "forging_values": false
+    },
+    "import_web_source_metadata": "review的来源元数据只从本地task复制，不信任网页事件中的来源字段",
+    "import_web_workflow": "export-web → 真人网页标注 → 下载annotations.jsonl → import-web → status → build；与31–37相同的整份校验、归档和幂等规则",
+    "legacy_31_37_flow_unchanged": true,
+    "claimed_run": false,
+    "claimed_published": false
   },
   "no_training_started": true,
   "new_weights_created": 0

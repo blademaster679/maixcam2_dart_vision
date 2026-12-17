@@ -189,6 +189,71 @@ python kit.py calibration --work work --count 100 --output work/calibration100
 Agent最后交付：数据分组与审核统计、stage1/2的best/last、配置和版本、V4与V6验证报告、最终测试报告、ONNX与校准集、文件SHA、未完成的板端验收事项。
 完整视频回放、相机实时性能、2500μs新批次盲测需要另外完成，不能用ROI测试替代。
 
+## 9. 2026-12-04—05 新批次（1200张）
+
+本节记录统一契约、构建入口和已生成的记录。构建已运行并生成本批次数据包，2026-12-17 已发布到标注网站；**尚无真人标注、未训练**。`kit.py import-web` 已接受并严格校验 `client_event_id`；2026-12-17 用本批次任务包在本地站点页面上实际保存了一条有目标、一条无目标的记录，导出后导入工作区副本通过（副本已删除，正式工作区未写入）。
+
+来源范围：2026-12-04—05 的38发实飞全幅H.264 MP4（1344×760），不混入未确认记录或台架数据。
+
+**已生成记录**：`D:/Developer/RoboMaster/仿真/label_web_out/flight_20261204_05_1200/`，1200个任务、38发，`tasks_pack/manifest.json` 的 SHA256 为 `51368f2782a6630a6a8dc6dd824ce2ee5797a641f9194863b1644595243806be`。已于 2026-12-17 发布到标注网站，尚无真人标注，未训练任何模型。
+
+**构建命令**（已从视觉仓库根目录形式核对；也可在本目录直接运行 `python build_flight1200.py`）：
+
+```text
+python tools/training_handoff/build_flight1200.py [--output-root PATH] [--run-map PATH] [--review54 PATH] [--ssim-threshold FLOAT]
+```
+
+默认输出根为 `D:/Developer/RoboMaster/仿真/label_web_out/flight_20261204_05_1200/`，其下为：
+
+- `work/`：训练工作区，作为 `kit.py` 的 `--work` 参数。
+- `tasks_pack/`：公开任务包，含 `manifest.json` 与 `images/`。任务数以 manifest 实际条数为准，必须恰为1200；发布默认包固定为该目录下的 `tasks_pack/`，保留首页哈希保护。
+- `private/task_sources.jsonl`：私有来源映射，只留在本机，不进入公开包。
+- 根级构建清单：用于幂等核验。
+
+旧包 `label_web_out/tasks_pack` 与旧工作区 `kit_work` 原样保留，不覆盖、不删除。
+
+**任务 ID 与字段**：
+
+- 新公开ID前缀固定 `fl1200_`，建议格式 `fl1200_d1204_a02_r01_f000536`；内部任务可使用同一ID。
+- `clip` 为38发冻结映射得到的正整数稳定别名；`frame` 与 `frame_index` 为MP4零基帧号。
+- 新任务条目含：`id`、`web_task_id`、`clip`、`frame`、`image`、`width`、`height`、`split`、`exposure_us`、`exposure_source`、`reasons`，以及 `source` 对象（`date`、`aircraft`、`flight_index`、`run_alias`、`run_key`、`source_ns`、`time_s`）。
+- 公开 manifest 只保留不敏感追溯字段：`source_date`、`aircraft`、`flight_index`、`run_alias`、`source_ns`、`time_s`、`exposure_source`。不放绝对路径、原始run名、机器框、坐标或分数。
+
+**web_task_id 与旧ID兼容**：
+
+- 新任务必须显式给出 `web_task_id`，格式校验为 `[A-Za-z0-9][A-Za-z0-9_-]{0,127}`，全批唯一。
+- 旧任务无 `web_task_id` 时沿用 `c{clip}_f{frame:06d}`。旧 `c31`–`c37` 的31–37流程继续兼容，新旧编号不得相交。
+- 导入时按 `web_task_id` 查映射，不再用旧ID正则限定。
+
+**曝光语义**：
+
+- `exposure_us` 表示该发的次级相机设置，**不是逐帧真值**。
+- `exposure_source` 写明来源。查不到时写 `exposure_us=0`、`exposure_source="unknown"`，页面显示“未核实”，不得伪造数值。
+
+**网页事件 `client_event_id`（可选）**：
+
+- 真实网站事件可带 `client_event_id`。接受非空字符串、不含控制字符、最长128字符，并原样追溯到导入记录。
+- 它不要求等于服务器生成的 `event_id`；其他未知字段仍拒绝。
+- `kit.py` 的 `import-web` 已接受并严格校验该字段（另有可选字段 `revokes_event_id` 与 `site_source`）；合成真实事件格式测试已通过，真实事件含它时按同一校验导入。
+
+**导入追溯**：
+
+- review 的来源元数据（日期、机号、发次、`run_alias`、`source_ns`、`time_s`、`exposure_source`）只从本地 task 复制，不信任网页事件中的任何来源字段。
+- 网页事件的 `site_source` 仍按第4节规则可选保留，但不作为来源依据。
+- 导入仍走第4节的整份校验、归档和幂等规则。
+
+**流程顺序**（与31–37相同，已实现；发布与标注尚未进行）：
+
+```text
+python kit.py export-web --work <新批次 work> --output <导出目录>
+# 真实标注者在网页完成标注，下载 annotations.jsonl
+python kit.py import-web --annotations <annotations.jsonl> --work <新批次 work>
+python kit.py status --work <新批次 work>
+python kit.py build --work <新批次 work> --primary-ratio 0.8
+```
+
+**旧31–37流程兼容**：第1–8节的流程、31–37的分组、默认曝光与 `--include-unsure` 语义不因新批次改变。
+
 ## 状态和恢复
 
 - `project.json`：另一台电脑的实际路径、原片SHA和模型SHA。
