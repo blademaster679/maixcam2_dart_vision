@@ -1,8 +1,11 @@
 #include "dart/green_detector.hpp"
+#include "dart/highfps_green.hpp"
 #include "dart/target_json.hpp"
 
+#include <algorithm>
 #include <cstdint>
 #include <iostream>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -174,6 +177,52 @@ void test_default_json_has_no_diagnostic_section()
     const std::string json = dart::target_estimate_json(target);
     check(json.find(R"("detector_diagnostics")") == std::string::npos,
           "default target JSON remains diagnostic-free");
+}
+
+void test_highfps_disabled_logging_omits_new_fields()
+{
+    dart::ApplicationConfig config;
+    config.camera.width = 1344;
+    config.camera.height = 760;
+    config.camera.fps = 180;
+    config.highfps.green_hz = 180;
+    config.npu.enabled = false;
+    config.debug.log_candidates = false;
+    config.debug.json_log_every_n_frames = 1;
+
+    std::vector<std::uint8_t> pixels(1344 * 760 * 3 / 2, 128);
+    std::fill(pixels.begin(), pixels.begin() + 1344 * 760, 32);
+    const dart::Nv21View view{
+        pixels.data(), pixels.data() + 1344 * 760, 1344, 760, 1344, 1344};
+
+    dart::HighFpsGreen disabled(config);
+    const auto disabled_frame = disabled.process(view, {1, 0, 1000000});
+    std::ostringstream disabled_output;
+    dart::write_highfps_green_frame_json(disabled_output, disabled_frame);
+    const std::string disabled_json = disabled_output.str();
+
+    check(!disabled_frame.candidate_diagnostics_sampled,
+          "disabled board diagnostics are not sampled");
+    check_json_member(disabled_json, R"("target":{)",
+                      "board output retains the existing target object");
+    check(disabled_json.find(R"("detector_diagnostics":)") == std::string::npos,
+          "disabled board output has no aggregate diagnostics");
+    check(disabled_json.find(R"("candidate_count":)") == std::string::npos,
+          "disabled board output has no candidate count");
+    check(disabled_json.find(R"("candidates":)") == std::string::npos,
+          "disabled board output has no candidate list");
+
+    config.debug.log_candidates = true;
+    dart::HighFpsGreen enabled(config);
+    const auto enabled_frame = enabled.process(view, {1, 0, 1000000});
+    std::ostringstream enabled_output;
+    dart::write_highfps_green_frame_json(enabled_output, enabled_frame);
+    check(enabled_frame.candidate_diagnostics_sampled,
+          "enabled board diagnostics are sampled");
+    check_json_member(enabled_output.str(), R"("detector_diagnostics":{)",
+                      "enabled board output includes aggregate diagnostics");
+    check_json_member(enabled_output.str(), R"("candidate_count":)",
+                      "enabled board output includes candidate count");
 }
 
 void test_synthetic_frames_count_real_rejections()
@@ -392,6 +441,7 @@ void test_skipped_detection_clears_diagnostics()
 int main()
 {
     test_candidate_sources_and_appearance_json();
+    test_highfps_disabled_logging_omits_new_fields();
     test_all_diagnostic_fields_are_forwarded_to_json();
     test_default_json_has_no_diagnostic_section();
     test_synthetic_frames_count_real_rejections();

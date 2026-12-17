@@ -106,9 +106,9 @@ CommandLine parse_command_line(int argc, char **argv)
                    "frames 0,N,2N,... with their original nominal timestamps.\n"
                 << "--opencv-threads sets the OpenCV thread count (default: 1; 0 disables "
                    "parallel OpenCV execution).\n"
-                << "Set debug.log_candidates=true to include candidates and aggregate "
-                   "detector diagnostics only every debug.json_log_every_n_frames; "
-                   "rejected candidates are not written individually.\n"
+                << "Replay always includes the existing candidate list; set "
+                   "debug.log_candidates=true to sample aggregate detector diagnostics "
+                   "every debug.json_log_every_n_frames.\n"
                 << "Host RGB replay does not emulate the board NV21 pipeline and does "
                    "not demonstrate 180-fps board-side performance.\n";
             std::exit(0);
@@ -466,7 +466,6 @@ int run(int argc, char **argv)
     std::uint64_t tracking_frames = 0;
     std::uint64_t lost_frames = 0;
     std::uint64_t candidate_diagnostics_samples = 0;
-    const std::vector<dart::GreenLightCandidateDebug> empty_candidates;
     double total_processing_seconds = 0.0;
     double detector_fps_ema = 0.0;
     dart::TrackState previous_state = dart::TrackState::Lost;
@@ -578,14 +577,10 @@ int run(int argc, char **argv)
             frame_index % static_cast<std::uint64_t>(
                               config.debug.json_log_every_n_frames) == 0;
         dart::GreenDetectorDiagnostics diagnostics;
-        const std::vector<dart::GreenLightCandidateDebug> *logged_candidates =
-            nullptr;
         const dart::GreenDetectorDiagnostics *logged_diagnostics = nullptr;
         if (sample_candidate_diagnostics) {
             diagnostics = detector.last_diagnostics();
             diagnostics.source_frame = frame_index;
-            logged_candidates = diagnostics.detection_ran ? &candidates
-                                                           : &empty_candidates;
             logged_diagnostics = &diagnostics;
         }
         if (!command_line.no_overlay_video) {
@@ -604,7 +599,7 @@ int run(int argc, char **argv)
                         command_line.frame_step,
                         diagnostic_only,
                         target,
-                        logged_candidates,
+                        &candidates,
                         logged_diagnostics,
                         processing_ms,
                         detect_ms,
