@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Portable clip31--37 preparation, human review, training and image evaluation."""
 from __future__ import annotations
-import argparse,collections,contextlib,hashlib,http.server,importlib.metadata,json,math,os
+import argparse,collections,contextlib,datetime,hashlib,http.server,importlib.metadata,json,math,os
 from pathlib import Path
 import random,re,secrets,shutil,subprocess,sys,tempfile,threading,time,urllib.parse,webbrowser
 
@@ -100,11 +100,14 @@ def extract(args):
         require(sha(source['path'])==source['sha256'],'原视频发生变化。')
         rows=[r for r in all_tasks if r['clip']==source['clip']]
         if all(frame_path(work,r).exists() and hashes.get(r['id'])==sha(frame_path(work,r)) for r in rows):continue
-        expression="select='"+'+'.join(f'eq(n,{r["frame"]})' for r in rows)+"'"
+        terms=[f'eq(n\\,{r["frame"]})' for r in rows]
+        while len(terms)>1:
+            terms=[f'({terms[i]}+{terms[i+1]})' if i+1<len(terms) else terms[i] for i in range(0,len(terms),2)]
+        expression='select='+terms[0]
         with tempfile.TemporaryDirectory(prefix='extract_',dir=work) as directory:
             dest=Path(directory)
             command=['ffmpeg','-nostdin','-hide_banner','-v','error','-threads','2','-i',source['path'],
-                '-vf',expression,'-vsync','0','-frames:v',str(len(rows)),'-map_metadata','-1','-threads','2',str(dest/'%06d.png')]
+                '-vf',expression,'-fps_mode','passthrough','-frames:v',str(len(rows)),'-map_metadata','-1','-threads','2',str(dest/'%06d.png')]
             subprocess.run(command,check=True);files=sorted(dest.glob('*.png'))
             require(len(files)==len(rows),'抽帧数量不匹配，停止以避免帧号错配。')
             for image,row in zip(files,rows):
@@ -119,23 +122,380 @@ def extract(args):
 def validate_review(row,task):
     require(row.get('status') in ['approved','excluded'],'审核状态不合法。')
     require(isinstance(row.get('reviewer'),str) and bool(row['reviewer'].strip()),'请填写人工标注人。')
-    require(row.get('origin')=='human_browser_ui','需要人工浏览器标注记录。')
+    require(row.get('origin') in ['human_browser_ui','human_web_annotation_import'],'需要人工标注记录。')
     if row['status']=='excluded':
         require(bool(str(row.get('reason','')).strip()),'排除样本需要填写原因。');return
     require(isinstance(row.get('targets'),list) and isinstance(row.get('distractors',[]),list),'标注列表不合法。')
     require(row.get('kind') in ['positive','negative'],'需要明确选择正例或无目标。')
     require(bool(row['targets'])==(row['kind']=='positive'),'正负例与目标数量矛盾。')
     w,h=task['width'],task['height']
+    def finite_number(value):
+        return type(value) in (int,float) and (type(value) is int or math.isfinite(value))
     def box_valid(box):
-        return isinstance(box,list) and len(box)==4 and all(isinstance(v,(int,float)) and math.isfinite(v) for v in box) and 0<=box[0]<box[2]<=w and 0<=box[1]<box[3]<=h
+        return isinstance(box,list) and len(box)==4 and all(finite_number(v) for v in box) and 0<=box[0]<box[2]<=w and 0<=box[1]<box[3]<=h
     for target in row['targets']:
         box=target.get('bbox');point=target.get('center');require(box_valid(box),'目标框无效。')
-        require(isinstance(point,list) and len(point)==2 and all(isinstance(v,(int,float)) and math.isfinite(v) for v in point),'请手动点选每个目标的中心。')
+        require(isinstance(point,list) and len(point)==2 and all(finite_number(v) for v in point),'请手动点选每个目标的中心。')
         require(box[0]<=point[0]<=box[2] and box[1]<=point[1]<=box[3] and point[0]<w and point[1]<h,'中心必须位于框内和图像内。')
     for box in row.get('distractors',[]):require(box_valid(box),'干扰物框无效。')
 
+WEB_EVENT_REQUIRED_FIELDS={'event_id','task_id','annotator','ts_utc','status','targets','distractors',
+    'exclude_reason','flag_unsure','note','revoked'}
+WEB_EVENT_OPTIONAL_FIELDS={'revokes_event_id','site_source'}
+WEB_TASK_ID=re.compile(r'c([1-9][0-9]*)_f([0-9]{6,})')
+WEB_TS_UTC=re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:[.][0-9]+)?(?:Z|[+]00:00)')
+
+def _duplicate_json_key(pairs):
+    value={}
+    for key,item in pairs:
+        if key in value:raise ValueError('重复 JSON 字段：'+key)
+        value[key]=item
+    return value
+
+def _reject_json_constant(value):
+    raise ValueError('非有限 JSON 数值：'+value)
+
+def _is_web_number(value):
+    return type(value) in (int,float) and (type(value) is int or math.isfinite(value))
+
+def _web_task_index(work):
+    result={};internal={}
+    for task in tasks(work):
+        require(isinstance(task,dict),'tasks.json 中存在无效任务。')
+        clip=task.get('clip');frame=task.get('frame');ident=task.get('id')
+        require(type(clip) is int and clip>0 and type(frame) is int and frame>=0,'tasks.json 中的 clip/frame 无效。')
+        expected_internal=f'clip{clip}_f{frame:06d}';web_id=f'c{clip}_f{frame:06d}'
+        require(ident==expected_internal,'tasks.json 中的任务id与clip/frame不一致：'+str(ident))
+        require(type(task.get('width')) is int and task['width']>0 and type(task.get('height')) is int and task['height']>0,
+            'tasks.json 中的图像尺寸无效：'+ident)
+        require(web_id not in result and ident not in internal,'tasks.json 中存在重复任务：'+web_id)
+        result[web_id]=task;internal[ident]=task
+    return result,internal
+
+def _line_error(errors,line,message):
+    errors.setdefault(line,[]).append(message)
+
+def _validate_web_box(box,width,height,label,error):
+    if not isinstance(box,list) or len(box)!=4:
+        error(label+'必须是含4个坐标的数组。');return False
+    if not all(_is_web_number(value) for value in box):
+        error(label+'坐标必须是有限数值。');return False
+    if not (0<=box[0]<box[2]<=width and 0<=box[1]<box[3]<=height):
+        error(label+'必须在图像内且具有正面积。');return False
+    return True
+
+def _parse_web_annotations(raw,task_index):
+    errors={};events=[];event_id_lines={}
+    line_bytes=raw.split(bytes((10,)))
+    if raw.endswith(bytes((10,))):line_bytes.pop()
+    if not line_bytes:line_bytes=[b'']
+    lines=[]
+    for line_number,value in enumerate(line_bytes,1):
+        try:lines.append(value.decode('utf-8'))
+        except UnicodeDecodeError:
+            lines.append(None);_line_error(errors,line_number,'文件不是有效UTF-8。')
+    allowed=WEB_EVENT_REQUIRED_FIELDS|WEB_EVENT_OPTIONAL_FIELDS
+    for line_number,line in enumerate(lines,1):
+        if line is None:continue
+        line_errors=[]
+        def error(message):line_errors.append(message)
+        if not line.strip():
+            error('空行不是有效JSON事件。')
+            _line_error(errors,line_number,'；'.join(line_errors));continue
+        try:
+            row=json.loads(line,object_pairs_hook=_duplicate_json_key,parse_constant=_reject_json_constant)
+        except (json.JSONDecodeError,ValueError,RecursionError) as exc:
+            _line_error(errors,line_number,'JSON无效：'+str(exc));continue
+        if not isinstance(row,dict):
+            _line_error(errors,line_number,'事件必须是JSON对象。');continue
+        try:json.dumps(row,ensure_ascii=False).encode('utf-8')
+        except UnicodeEncodeError:
+            _line_error(errors,line_number,'事件字符串包含不能编码为UTF-8的孤立代理项。');continue
+        missing=sorted(WEB_EVENT_REQUIRED_FIELDS-row.keys())
+        unknown=sorted(row.keys()-allowed)
+        if missing:error('缺少必需字段：'+', '.join(missing))
+        if unknown:error('未知字段：'+', '.join(unknown))
+        event_id=row.get('event_id')
+        if not isinstance(event_id,str) or not event_id.strip() or event_id!=event_id.strip() or any(ord(ch)<32 for ch in event_id):
+            error('event_id 必须是非空且不含首尾空白/控制字符的字符串。')
+            event_id=None
+        elif event_id in event_id_lines:
+            previous=event_id_lines[event_id]
+            error('event_id 重复：'+event_id)
+            _line_error(errors,previous,'event_id 重复：'+event_id)
+        else:event_id_lines[event_id]=line_number
+        task_id=row.get('task_id');task=None
+        match=WEB_TASK_ID.fullmatch(task_id) if isinstance(task_id,str) else None
+        if not match:
+            error('task_id 格式必须为 c{clip}_f{frame:06d}。')
+        else:
+            task=task_index.get(task_id)
+            if task is None:error('未知 task_id：'+task_id)
+        annotator=row.get('annotator')
+        if not isinstance(annotator,str) or not annotator.strip():error('annotator 必须是非空字符串。')
+        timestamp=row.get('ts_utc')
+        if not isinstance(timestamp,str) or not WEB_TS_UTC.fullmatch(timestamp):
+            error('ts_utc 必须是UTC ISO-8601时间戳。')
+        else:
+            try:
+                parsed=datetime.datetime.fromisoformat(timestamp[:-1]+'+00:00' if timestamp.endswith('Z') else timestamp)
+                if parsed.utcoffset()!=datetime.timedelta(0):error('ts_utc 必须使用UTC时区。')
+            except ValueError:error('ts_utc 不是有效时间。')
+        status=row.get('status')
+        if status not in ('target','no_target','excluded'):error('status 必须为 target、no_target 或 excluded。')
+        targets=row.get('targets')
+        if not isinstance(targets,list):error('targets 必须是数组。')
+        else:
+            width=task['width'] if task else math.inf;height=task['height'] if task else math.inf
+            for target_index,target in enumerate(targets):
+                label=f'targets[{target_index}]'
+                if not isinstance(target,dict):
+                    error(label+' 必须是对象。');continue
+                target_unknown=sorted(target.keys()-{'box','center'})
+                target_missing=sorted({'box','center'}-target.keys())
+                if target_unknown:error(label+' 含未知字段：'+', '.join(target_unknown))
+                if target_missing:error(label+' 缺少字段：'+', '.join(target_missing))
+                box=target.get('box');center=target.get('center')
+                box_ok=_validate_web_box(box,width,height,label+'.box',error)
+                center_ok=False
+                if not isinstance(center,list) or len(center)!=2:
+                    error(label+'.center 必须是含2个坐标的数组。')
+                elif not all(_is_web_number(value) for value in center):
+                    error(label+'.center 坐标必须是有限数值。')
+                else:
+                    center_ok=True
+                    if task and not (0<=center[0]<task['width'] and 0<=center[1]<task['height']):
+                        error(label+'.center 必须位于图像内。');center_ok=False
+                    if box_ok and not (box[0]<=center[0]<=box[2] and box[1]<=center[1]<=box[3]):
+                        error(label+'.center 必须位于 box 内。');center_ok=False
+        distractors=row.get('distractors')
+        if not isinstance(distractors,list):error('distractors 必须是数组。')
+        else:
+            width=task['width'] if task else math.inf;height=task['height'] if task else math.inf
+            for distractor_index,box in enumerate(distractors):
+                _validate_web_box(box,width,height,f'distractors[{distractor_index}]',error)
+        exclude_reason=row.get('exclude_reason')
+        if not isinstance(exclude_reason,str):error('exclude_reason 必须是字符串。')
+        elif status=='excluded' and not exclude_reason.strip():error('excluded 事件必须填写 exclude_reason。')
+        elif status in ('target','no_target') and exclude_reason.strip():error('非 excluded 事件的 exclude_reason 必须为空。')
+        if status=='target' and isinstance(targets,list) and not targets:error('status=target 时 targets 至少包含一项。')
+        if status in ('no_target','excluded') and isinstance(targets,list) and targets:
+            error(f'status={status} 时 targets 必须为空。')
+        if type(row.get('flag_unsure')) is not bool:error('flag_unsure 必须是布尔值。')
+        revoked=row.get('revoked')
+        if type(revoked) is not bool:error('revoked 必须是布尔值。')
+        elif revoked!=('revokes_event_id' in row):
+            error('撤销事件必须同时满足 revoked=true 且包含 revokes_event_id；普通事件必须 revoked=false 且不含该字段。')
+        if not isinstance(row.get('note'),str):error('note 必须是字符串。')
+        if 'site_source' in row and (not isinstance(row['site_source'],str) or not row['site_source'].strip()):
+            error('site_source 必须是非空字符串。')
+        if 'revokes_event_id' in row:
+            reference=row['revokes_event_id']
+            if not isinstance(reference,str) or not reference.strip() or reference!=reference.strip():
+                error('revokes_event_id 必须是非空 event_id 字符串。')
+        if line_errors:_line_error(errors,line_number,'；'.join(line_errors))
+        events.append(dict(line=line_number,row=row,event_id=event_id,task_id=task_id,
+            is_revocation=row.get('revoked') is True))
+    prior_events={};revoked_ids=set()
+    for event in events:
+        row=event['row']
+        if event['is_revocation']:
+            reference=row.get('revokes_event_id')
+            target=prior_events.get(reference) if isinstance(reference,str) else None
+            if target is None:
+                _line_error(errors,event['line'],'revokes_event_id 必须引用更早的事件。')
+            elif target['is_revocation']:
+                _line_error(errors,event['line'],'revokes_event_id 不能引用另一条撤销事件。')
+            elif target['task_id']!=event['task_id']:
+                _line_error(errors,event['line'],'撤销引用必须属于同一 task_id。')
+            elif target['row'].get('revoked') is not False:
+                _line_error(errors,event['line'],'撤销引用必须指向自身 revoked=false 的事件。')
+            elif reference in revoked_ids:
+                _line_error(errors,event['line'],'event_id 已被撤销：'+reference)
+            else:revoked_ids.add(reference)
+        elif event['event_id'] and event['event_id'] not in prior_events:
+            prior_events[event['event_id']]=event
+    if errors:
+        details=chr(10).join(f'第{line}行：{message}' for line,messages in sorted(errors.items()) for message in messages)
+        raise KitError('annotations.jsonl 校验失败：'+chr(10)+details)
+    return events,revoked_ids
+
+def _web_import_stats(events,revoked_ids,final_events,imported_reviews,include_unsure):
+    final_rows=[event['row'] for event in final_events.values()]
+    imported_statuses=collections.Counter(review['status'] for review in imported_reviews.values())
+    return dict(include_unsure=bool(include_unsure),event_count=len(events),
+        revocation_event_count=sum(event['is_revocation'] for event in events),revoked_event_count=len(revoked_ids),
+        final_event_count=len(final_rows),final_target_count=sum(row['status']=='target' for row in final_rows),
+        final_no_target_count=sum(row['status']=='no_target' for row in final_rows),
+        final_excluded_count=sum(row['status']=='excluded' for row in final_rows),
+        final_unsure_count=sum(row['flag_unsure'] for row in final_rows),
+        imported_approved_count=imported_statuses.get('approved',0),
+        imported_excluded_count=imported_statuses.get('excluded',0),
+        unsure_default_excluded_count=sum(row['flag_unsure'] and row['status'] in ('target','no_target')
+            for row in final_rows) if not include_unsure else 0,
+        unsure_included_count=sum(row['flag_unsure'] and row['status'] in ('target','no_target')
+            for row in final_rows) if include_unsure else 0)
+
+def _atomic_write_bytes(path,content):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    fd,name=tempfile.mkstemp(prefix='.'+path.name+'.',dir=path.parent)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(content);stream.flush();os.fsync(stream.fileno())
+        os.replace(name,path)
+    finally:
+        if os.path.exists(name):os.unlink(name)
+
+@contextlib.contextmanager
+def _review_write_lock(work):
+    path=Path(work)/'.reviews.lock';path.parent.mkdir(parents=True,exist_ok=True)
+    with path.open('a+b') as stream:
+        stream.seek(0,os.SEEK_END)
+        if stream.tell()==0:stream.write(bytes((0,)));stream.flush()
+        stream.seek(0)
+        if os.name=='nt':
+            import msvcrt
+            msvcrt.locking(stream.fileno(),msvcrt.LK_LOCK,1)
+            try:yield
+            finally:
+                stream.seek(0);msvcrt.locking(stream.fileno(),msvcrt.LK_UNLCK,1)
+        else:
+            import fcntl
+            fcntl.flock(stream.fileno(),fcntl.LOCK_EX)
+            try:yield
+            finally:fcntl.flock(stream.fileno(),fcntl.LOCK_UN)
+
+def _read_import_history(path):
+    if not path.exists():return b'',set()
+    content=path.read_bytes();seen=set()
+    try:text=content.decode('utf-8')
+    except UnicodeDecodeError:return content,seen
+    for line in text.splitlines():
+        try:row=json.loads(line)
+        except (json.JSONDecodeError,ValueError):continue
+        if isinstance(row,dict) and isinstance(row.get('import_key'),str) and isinstance(row.get('event_id'),str):
+            seen.add((row['import_key'],row['event_id']))
+    return content,seen
+
+def _archive_web_annotations(work,raw,digest,stats):
+    root=work/'web_imports';directory=root/digest
+    metadata_file=directory/'metadata.json'
+    common=dict(schema_version=1,annotations_sha256=digest,event_count=stats['event_count'],
+        revocation_event_count=stats['revocation_event_count'],revoked_event_count=stats['revoked_event_count'])
+    variant=stats
+    root.mkdir(parents=True,exist_ok=True)
+    if directory.is_symlink():raise KitError('导入归档目录不能是符号链接。')
+    if directory.exists():
+        require(directory.is_dir(),'已有导入归档不是目录。')
+        source=directory/'annotations.jsonl'
+        require(source.is_file() and not source.is_symlink(),'已有导入归档缺少安全的 annotations.jsonl。')
+        require(source.read_bytes()==raw and sha(source)==digest,'已有同SHA归档内容不一致，拒绝覆盖。')
+        if metadata_file.exists():
+            require(metadata_file.is_file() and not metadata_file.is_symlink(),'已有导入元数据无效。')
+            metadata=load(metadata_file)
+            require(isinstance(metadata,dict) and all(metadata.get(key)==value for key,value in common.items()),
+                '已有导入元数据与当前事件文件不匹配。')
+            imports=metadata.get('imports')
+            require(isinstance(imports,list),'已有导入元数据缺少imports列表。')
+            require(all(isinstance(item,dict) and set(item)==set(stats) and type(item.get('include_unsure')) is bool
+                for item in imports),'已有导入元数据的选项记录无效。')
+            require(len({item['include_unsure'] for item in imports})==len(imports),'已有导入元数据存在重复选项。')
+        else:
+            imports=[]
+        matching=[item for item in imports if isinstance(item,dict) and item.get('include_unsure') is variant['include_unsure']]
+        if matching:
+            require(len(matching)==1 and matching[0]==variant,'已有同选项导入统计不一致，拒绝覆盖。')
+            return f'web_imports/{digest}/annotations.jsonl',False
+        updated=dict(common,imports=sorted(imports+[variant],key=lambda item:bool(item.get('include_unsure',False))))
+        save(metadata_file,updated)
+        return f'web_imports/{digest}/annotations.jsonl',True
+    with tempfile.TemporaryDirectory(prefix=f'.{digest}.',dir=root) as temporary:
+        stage=Path(temporary);(stage/'annotations.jsonl').write_bytes(raw)
+        save(stage/'metadata.json',dict(common,imports=[variant]))
+        stage.rename(directory)
+    return f'web_imports/{digest}/annotations.jsonl',True
+
+def import_web(args):
+    work,_=project(args.work);annotation_path=Path(args.annotations).expanduser()
+    raw=annotation_path.read_bytes();digest=hashlib.sha256(raw).hexdigest()
+    task_index,internal_tasks=_web_task_index(work)
+    events,revoked_ids=_parse_web_annotations(raw,task_index)
+    final_events={}
+    for event in events:
+        if event['is_revocation'] or event['row']['revoked'] or event['event_id'] in revoked_ids:continue
+        final_events[event['task_id']]=event
+    frame_hashes=load(work/'frame_hashes.json')
+    require(isinstance(frame_hashes,dict),'frame_hashes.json格式不正确。')
+    image_hashes={}
+    for task_id,event in final_events.items():
+        task=task_index[task_id];image=frame_path(work,task)
+        require(image.is_file(),'标注任务图像缺失：'+task_id)
+        actual=sha(image)
+        require(frame_hashes.get(task['id'])==actual,'标注任务图像哈希不匹配：'+task_id)
+        image_hashes[task_id]=actual
+    task_by_id={task['id']:task for task in internal_tasks.values()}
+    include_unsure=bool(args.include_unsure);import_key=f'{digest}:{str(include_unsure).lower()}'
+    imported_reviews={}
+    for task_id,event in final_events.items():
+        row=event['row'];task=task_index[task_id];web_status=row['status']
+        unsure_override=row['flag_unsure'] and not include_unsure and web_status in ('target','no_target')
+        status='excluded' if web_status=='excluded' or unsure_override else 'approved'
+        reason=row['exclude_reason'] if web_status=='excluded' else ''
+        if unsure_override:
+            reason=f'网页“拿不准”标记（原事件状态：{web_status}）'
+        targets=[dict(bbox=target['box'],center=target['center']) for target in row['targets']]
+        review=dict(id=task['id'],status=status,kind='positive' if web_status=='target' else
+            'negative' if web_status=='no_target' else None,origin='human_web_annotation_import',
+            reviewer=row['annotator'],reviewed_at=row['ts_utc'],targets=targets,
+            distractors=row['distractors'],reason=reason,image_sha256=image_hashes[task_id],
+            event_id=row['event_id'],web_task_id=row['task_id'],web_status=web_status,
+            web_exclude_reason=row['exclude_reason'],annotations_sha256=digest,import_key=import_key,
+            site_source=row.get('site_source'),flag_unsure=row['flag_unsure'],
+            include_unsure=include_unsure,note=row['note'],revoked=row['revoked'])
+        validate_review(review,task);imported_reviews[task['id']]=review
+    stats=_web_import_stats(events,revoked_ids,final_events,imported_reviews,include_unsure)
+    archive_path,archive_changed=_archive_web_annotations(work,raw,digest,stats)
+    involved_internal_ids={task_index[event['task_id']]['id'] for event in events}
+    history_path=work/'review_history.jsonl'
+    with _review_write_lock(work):
+        current=reviews(work);require(isinstance(current,dict),'reviews.json格式不正确。')
+        for task_id,review in current.items():
+            require(isinstance(review,dict),'reviews.json中存在无效审核记录：'+str(task_id))
+            if task_id in task_by_id:
+                validate_review(review,task_by_id[task_id])
+                require(review.get('image_sha256')==frame_hashes.get(task_id),'图像已改变，旧审核无效：'+task_id)
+        updated=dict(current)
+        for task_id in involved_internal_ids:
+            review=updated.get(task_id)
+            if isinstance(review,dict) and review.get('origin')=='human_web_annotation_import':updated.pop(task_id)
+        preserved_local_reviews={task_id for task_id,review in current.items()
+            if isinstance(review,dict) and review.get('origin')=='human_browser_ui'}
+        updated.update({task_id:review for task_id,review in imported_reviews.items() if task_id not in preserved_local_reviews})
+        history_content,history_seen=_read_import_history(history_path)
+        new_history=[review for review in imported_reviews.values()
+            if (import_key,review['event_id']) not in history_seen]
+        if new_history:
+            suffix=b'' if not history_content or history_content.endswith(bytes((10,))) else bytes((10,))
+            records=''.join(json.dumps(review,ensure_ascii=False,separators=(',',':'))+chr(10) for review in new_history).encode('utf-8')
+            _atomic_write_bytes(history_path,history_content+suffix+records)
+        if updated!=current:save(work/'reviews.json',updated)
+    state=status_data(work)
+    report=dict(status='imported',annotations_sha256=digest,archive=archive_path,
+        include_unsure=include_unsure,import_key=import_key,archive_metadata_updated=archive_changed,
+        idempotent=updated==current and not new_history and not archive_changed,event_count=stats['event_count'],
+        revocation_event_count=stats['revocation_event_count'],revoked_event_count=stats['revoked_event_count'],
+        final_event_count=stats['final_event_count'],target_count=stats['final_target_count'],
+        no_target_count=stats['final_no_target_count'],source_excluded_count=stats['final_excluded_count'],
+        imported_approved_count=stats['imported_approved_count'],imported_excluded_count=stats['imported_excluded_count'],
+        web_unsure_count=stats['final_unsure_count'],web_unsure_default_excluded=stats['unsure_default_excluded_count'],
+        web_unsure_included=stats['unsure_included_count'],
+        preserved_local_review_count=len(preserved_local_reviews),
+        pending=state['pending'],approved=state['approved'],excluded=state['excluded'])
+    print(json.dumps(report,ensure_ascii=False,indent=2))
+
 def status_data(work):
     rows=tasks(work);done=reviews(work);hashes=load(work/'frame_hashes.json');pending=[];excluded=0;approved=0;missing=0
+    web_unsure_count=0;web_unsure_default_excluded=0;web_unsure_included=0
     for task in rows:
         if not frame_path(work,task).exists():missing+=1
         r=done.get(task['id'])
@@ -144,8 +504,14 @@ def status_data(work):
         require(r.get('image_sha256')==hashes.get(task['id']),'图像已改变，旧审核无效：'+task['id'])
         if r['status']=='excluded':excluded+=1
         else:approved+=1
+        if r.get('origin')=='human_web_annotation_import' and r.get('flag_unsure') is True:
+            web_unsure_count+=1
+            if r.get('web_status') in ['target','no_target']:
+                if r.get('include_unsure') is True:web_unsure_included+=1
+                elif r['status']=='excluded':web_unsure_default_excluded+=1
     state='NEEDS_FRAME_EXTRACTION' if missing else 'WAITING_FOR_HUMAN_ANNOTATION' if pending else 'ANNOTATIONS_REVIEWED'
     result=dict(state=state,total=len(rows),approved=approved,excluded=excluded,pending=len(pending),missing_images=missing,
+        web_unsure_count=web_unsure_count,web_unsure_default_excluded=web_unsure_default_excluded,web_unsure_included=web_unsure_included,
         training_allowed=False,next_action='先抽帧，再由用户亲自在浏览器标注；不得自动填写/确认。' if pending or missing else '运行 build 校验并生成数据集。',
         annotation_url=load(work/'annotation_server.json')['url'] if (work/'annotation_server.json').exists() else 'http://127.0.0.1:8765/',pending_examples=pending[:10])
     if not pending and not missing and (work/'DATASET_READY.json').is_file():
@@ -183,8 +549,11 @@ def make_server(work,port):
                 ident=value.get('id');require(ident in by_id,'未知帧号。');task=by_id[ident]
                 validate_review(value,task);value['image_sha256']=hashes[ident];value['reviewed_at']=time.time()
                 with lock:
-                    data=reviews(work);data[ident]=value;save(work/'reviews.json',data)
-                    with (work/'review_history.jsonl').open('a',encoding='utf-8') as f:f.write(json.dumps(value,ensure_ascii=False)+'\n')
+                    with _review_write_lock(work):
+                        data=reviews(work);data[ident]=value
+                        with (work/'review_history.jsonl').open('a',encoding='utf-8') as f:
+                            f.write(json.dumps(value,ensure_ascii=False)+'\n');f.flush();os.fsync(f.fileno())
+                        save(work/'reviews.json',data)
                     self.send(status_data(work))
             except (KitError,ValueError,KeyError,TypeError) as error:self.send({'error':str(error)},code=400)
     server=http.server.ThreadingHTTPServer(('127.0.0.1',port),Handler)
@@ -401,6 +770,55 @@ def export(args):
     onnx=model.export(format='onnx',imgsz=320,dynamic=False,simplify=True,opset=17,nms=False)
     save(destination/'export_manifest.json',dict(source_weights_sha256=sha(source),onnx=str(onnx),onnx_sha256=sha(onnx),
         versions=versions(),contract=dict(task='pose',classes=['dart_target'],kpt_shape=[5,3],center_only=True,input=320)))
+
+def export_web(args):
+    work,_=project(args.work)
+    destination=Path(args.output).expanduser().resolve()
+    require(not destination.exists() and not destination.is_symlink(),'导出目录已存在。')
+    rows=tasks(work);done=reviews(work);hashes=load(work/'frame_hashes.json')
+    require(isinstance(done,dict),'reviews.json格式不正确。')
+    require(isinstance(hashes,dict),'frame_hashes.json格式不正确。')
+    seen_ids=set();seen_task_ids=set();pending=[]
+    for task in rows:
+        require(isinstance(task,dict),'任务格式不正确。')
+        ident=task.get('id')
+        require(isinstance(ident,str) and ident,'任务缺少有效id。')
+        require(ident not in seen_ids,'重复任务id：'+ident);seen_ids.add(ident)
+        clip=task.get('clip');frame=task.get('frame')
+        require(type(clip) is int and clip>0 and type(frame) is int and frame>=0,'任务的clip或frame_index无效：'+ident)
+        web_id=f'c{clip}_f{frame:06d}'
+        require(web_id not in seen_task_ids,'重复task_id：'+web_id);seen_task_ids.add(web_id)
+        if done.get(ident):continue
+        image=task.get('image')
+        require(isinstance(image,str) and image.lower().endswith('.png'),'待审核任务必须引用serve使用的PNG：'+ident)
+        source=frame_path(work,task)
+        require(source.is_file(),'待审核图片缺失：'+ident)
+        require(hashes.get(ident)==sha(source),'待审核图片哈希不匹配：'+ident)
+        width=task.get('width');height=task.get('height');exposure_us=task.get('exposure_us')
+        require(type(width) is int and width>0 and type(height) is int and height>0 and
+                type(exposure_us) is int and exposure_us>=0,'任务图像尺寸或曝光值无效：'+ident)
+        reasons=task.get('reasons')
+        require(isinstance(reasons,list) and all(isinstance(reason,str) for reason in reasons),'任务原因格式不正确：'+ident)
+        pending.append(dict(task_id=web_id,clip=clip,frame_index=frame,image=source,width=width,height=height,
+            exposure_us=exposure_us,reason='; '.join(reasons)))
+    ffmpeg=shutil.which('ffmpeg') if pending else None
+    require(not pending or ffmpeg,'找不到 ffmpeg；请先安装 FFmpeg 并加入 PATH。')
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    with tempfile.TemporaryDirectory(prefix=f'.{destination.name}.',dir=destination.parent) as temporary:
+        stage=Path(temporary);images=stage/'images';images.mkdir()
+        manifest_tasks=[]
+        for task in pending:
+            relative=f"images/{task['task_id']}.jpg";target=stage/relative
+            command=[ffmpeg,'-nostdin','-hide_banner','-v','error','-threads','2','-i',str(task['image']),
+                '-frames:v','1','-map_metadata','-1','-c:v','mjpeg','-q:v','2','-threads','2',str(target)]
+            subprocess.run(command,check=True)
+            require(target.is_file() and target.stat().st_size>=3,'FFmpeg未生成JPEG：'+task['task_id'])
+            with target.open('rb') as image_file:require(image_file.read(3)==b'\xff\xd8\xff','FFmpeg输出不是JPEG：'+task['task_id'])
+            manifest_tasks.append(dict(task_id=task['task_id'],clip=task['clip'],frame_index=task['frame_index'],
+                image=relative,width=task['width'],height=task['height'],exposure_us=task['exposure_us'],reason=task['reason']))
+        save(stage/'manifest.json',dict(version=1,created_utc=time.strftime('%Y-%m-%dT%H:%M:%SZ',time.gmtime()),tasks=manifest_tasks))
+        stage.rename(destination)
+    print('网页标注任务已导出：'+str(destination))
 def doctor(args):
     report=versions();report['ffmpeg']=shutil.which('ffmpeg');report['ffprobe']=shutil.which('ffprobe')
     if args.check_model:
@@ -414,17 +832,22 @@ def main():
     a=sub.add_parser('doctor');a.add_argument('--check-model')
     a=sub.add_parser('init');a.add_argument('--work',default='work');g=a.add_mutually_exclusive_group(required=True);g.add_argument('--videos');g.add_argument('--mapping')
     a.add_argument('--weights');a.add_argument('--allow-reencoded',action='store_true');a.add_argument('--limit-per-clip',type=int,default=0)
-    for command in ['extract','status','serve','build','train','evaluate','calibration','export']:
+    for command in ['extract','status','serve','build','train','evaluate','calibration','export','export-web','import-web']:
         a=sub.add_parser(command);a.add_argument('--work',default='work')
         if command=='serve':a.add_argument('--port',type=int,default=8765);a.add_argument('--open',action='store_true')
+        if command=='import-web':
+            a.add_argument('--annotations',required=True);a.add_argument('--include-unsure',action='store_true')
         if command=='build':a.add_argument('--primary-ratio',type=float,default=.8);a.add_argument('--seed',type=int,default=20261111)
         if command=='train':
             a.add_argument('--stage',type=int,required=True,choices=[1,2]);a.add_argument('--name',default='green_v6');a.add_argument('--device',default='0');a.add_argument('--batch',type=int,default=16);a.add_argument('--workers',type=int,default=0);a.add_argument('--seed',type=int,default=20261111);a.add_argument('--dry-run',action='store_true')
         if command=='evaluate':a.add_argument('--weights',required=True);a.add_argument('--split',choices=['val','test'],default='val');a.add_argument('--output',required=True);a.add_argument('--threshold',type=float,default=.3);a.add_argument('--device',default='0')
         if command=='calibration':a.add_argument('--count',type=int,default=100);a.add_argument('--output',required=True)
         if command=='export':a.add_argument('--weights',required=True);a.add_argument('--output',required=True)
+        if command=='export-web':a.add_argument('--output',required=True)
     args=p.parse_args()
-    try:globals()[args.command](args)
+    handlers={'doctor':doctor,'init':init,'extract':extract,'status':status,'serve':serve,'build':build,
+        'train':train,'evaluate':evaluate,'calibration':calibration,'export':export,'export-web':export_web,'import-web':import_web}
+    try:handlers[args.command](args)
     except HumanRequired as e:print(str(e),file=sys.stderr);return 3
     except (KitError,FileNotFoundError,subprocess.CalledProcessError,json.JSONDecodeError) as e:print('ERROR: '+str(e),file=sys.stderr);return 2
     return 0

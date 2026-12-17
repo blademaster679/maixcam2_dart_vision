@@ -1,0 +1,120 @@
+{
+  "schema": "dart-green-training-handoff/v1",
+  "created_date": "2026-11-11",
+  "language": "zh-CN",
+  "agent_instructions": "AGENTS.md",
+  "user_start_prompt": "START_AGENT.md",
+  "entrypoint": "kit.py",
+  "required_external_inputs": [
+    "31–37号原始视频",
+    "Python 3.10或3.11",
+    "FFmpeg和ffprobe",
+    "训练阶段需要兼容的GPU及PyTorch"
+  ],
+  "bundled_trainable_model": "models/V4_best.pt",
+  "video_files_included": false,
+  "old_labeled_dataset_required": false,
+  "source_metadata": {
+    "catalog": "metadata/catalog.json",
+    "frame_schedule": "metadata/frame_schedule.json",
+    "clips": [31, 32, 33, 34, 35, 36, 37],
+    "expected_frame_count": 1260
+  },
+  "deployment": {
+    "exposure_us": 2500,
+    "conversion_gain": "LCG",
+    "gain": "1x",
+    "rgb_processing": [480, 360],
+    "model_input": 320
+  },
+  "split": {
+    "train": [31, 32, 34, 36],
+    "val": [33],
+    "test": [35, 37]
+  },
+  "test_limitation": "35号和37号使用1000μs；本交接包不包含独立2500μs测试集。",
+  "human_annotation": {
+    "required": true,
+    "expected_default_frames": 1260,
+    "policy_decision_date": "2026-12-17",
+    "state_file": "work/HUMAN_ACTION_REQUIRED.json",
+    "blocked_exit_code": 3,
+    "ready_file": "work/DATASET_READY.json",
+    "review_files": [
+      "work/reviews.json",
+      "work/review_history.jsonl"
+    ],
+    "only_humans_create_annotation_truth": true,
+    "agent_must_not_approve_or_synthesize_labels": true,
+    "agent_must_not_edit_review_files": true,
+    "real_video_must_not_use_simulated_annotations": true,
+    "allowed_review_ingress": [
+      "真人通过本机标注页面实际操作并保存",
+      "真人多人网页标注的下载事件文件，只能经kit.py import-web完整校验并归档后导入"
+    ],
+    "web_annotation": {
+      "workflow": [
+        "python kit.py export-web --work work --output work/web_export",
+        "由真实标注者在网页系统完成标注",
+        "下载annotations.jsonl",
+        "python kit.py import-web --annotations <path> --work work [--include-unsure]",
+        "python kit.py status --work work",
+        "python kit.py build --work work --primary-ratio 0.8"
+      ],
+      "export_contents": [
+        "work/web_export/manifest.json",
+        "work/web_export/images/"
+      ],
+      "event_file": {
+        "format": "JSON Lines，每行一个追加式事件",
+        "required_fields": [
+          "event_id",
+          "task_id",
+          "annotator",
+          "ts_utc",
+          "status",
+          "targets",
+          "distractors",
+          "exclude_reason",
+          "flag_unsure",
+          "note",
+          "revoked"
+        ],
+        "optional_source_fields": [
+          "site_source"
+        ],
+        "source_field_rule": "site_source可选；出现时必须为非空字符串；不接受source别名。",
+        "status_values": [
+          "target",
+          "no_target",
+          "excluded"
+        ],
+        "target_requirement": "status为target时至少包含一个目标；每个目标含box:[x1,y1,x2,y2]和center:[x,y]。",
+        "coordinates": "原图浮点像素坐标。",
+        "website_task_id": "c{clip}_f{frame:06d}",
+        "kit_task_id": "clip{clip}_f{frame:06d}",
+        "revocation_event_field": "撤销事件另含revokes_event_id，用于引用被撤销的既有事件。"
+      },
+      "revocation_rule": "撤销事件本身不成为结果；每任务最终结果为按文件顺序最后一条未被撤销且自身revoked=false的事件。",
+      "unsure_policy": {
+        "default": "最终事件flag_unsure=true时转换为excluded，不作为target或no_target真值。",
+        "include_unsure": "显式传入--include-unsure时按该真人事件自己的status及内容导入；status为excluded仍是excluded。"
+      },
+      "validation_and_idempotency": {
+        "reject_entire_file_on_any_validation_failure": true,
+        "same_raw_file_and_same_include_unsure_option_is_idempotent": true,
+        "idempotent_repeat_changes_reviews_or_history": false,
+        "source_must_be_actual_human_website_export": true
+      },
+      "evidence_archive": {
+        "raw_file": "work/web_imports/<sha256>/annotations.jsonl",
+        "metadata_file": "work/web_imports/<sha256>/metadata.json",
+        "digest": "SHA-256 of the original annotations.jsonl bytes",
+        "metadata_contents": "稳定版本号、原始文件sha256、事件/撤销/最终任务统计及include_unsure导入选项。"
+      },
+      "pending_blocks_build": true
+    }
+  },
+  "no_training_started": true,
+  "new_weights_created": 0
+}

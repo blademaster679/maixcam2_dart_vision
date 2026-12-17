@@ -15,7 +15,7 @@ def main():
     if destination.exists():raise SystemExit('Output package directory already exists; use a new --output.')
     destination.mkdir()
     names=['kit.py','annotation.html','AGENTS.md','README_zh.md','START_AGENT.md','MODEL_CONTRACT.md',
-           'requirements-prep.txt','requirements-train.txt','verify_package.py']
+           'requirements-prep.txt','requirements-train.txt','verify_package.py','HANDOFF.json']
     for name in names:shutil.copyfile(SOURCE/name,destination/name)
     shutil.copytree(SOURCE/'tests',destination/'tests',ignore=shutil.ignore_patterns('__pycache__','*.pyc'))
     shutil.copyfile(ROOT/'tools/model/prepare_pulsar2.py',destination/'prepare_pulsar2.py')
@@ -32,17 +32,6 @@ def main():
     assert sha(weight)=='36b88031132473fdb8131be5a342aa449369d1a558fed645079f948f55295a25'
     (destination/'models').mkdir();shutil.copyfile(weight,destination/'models/V4_best.pt')
     save(destination/'videos.example.json',{str(n):f'YOUR_VIDEO_FOLDER/clip{n}.mp4' for n in range(31,38)})
-    save(destination/'HANDOFF.json',dict(schema='dart-green-training-handoff/v1',created_date='2026-11-11',
-        language='zh-CN',agent_instructions='AGENTS.md',user_start_prompt='START_AGENT.md',entrypoint='kit.py',
-        required_external_inputs=['31--37 original videos','Python3.10/3.11','FFmpeg/ffprobe','compatible GPU PyTorch for training'],
-        bundled_trainable_model='models/V4_best.pt',video_files_included=False,old_labeled_dataset_required=False,
-        deployment=dict(exposure_us=2500,conversion_gain='LCG',gain='1x',rgb_processing=[480,360],model_input=320),
-        split=dict(train=[31,32,34,36],val=[33],test=[35,37]),
-        test_limitation='test35/37 use1000us; no independent2500us test is included',
-        human_annotation=dict(required=True,expected_default_frames=1260,url='http://127.0.0.1:8765/',
-            state_file='work/HUMAN_ACTION_REQUIRED.json',blocked_exit_code=3,ready_file='work/DATASET_READY.json',
-            agent_must_not_approve_or_synthesize_labels=True),
-        no_training_started=True,new_weights_created=0))
     if (SOURCE/'VALIDATION.md').exists():shutil.copyfile(SOURCE/'VALIDATION.md',destination/'VALIDATION.md')
     hashes={p.relative_to(destination).as_posix():sha(p) for p in sorted(destination.rglob('*')) if p.is_file()}
     # Generated data/config paths must be relative to this handoff, never the source PC.

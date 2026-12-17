@@ -1,7 +1,7 @@
 [
   {
     "clip": 31,
-    "source_sha256": "02a4c621a0b8bc0eb5ab7aacbefa1af0d6c84a4f25e67968e9f69d352ed04c87",
+    "source_sha256": "0bf919e303e16828db423ea0ca23a8f3364b49ce7ba358d74373ed6b445bdcba",
     "frames": 17987,
     "exposure_us": 2500,
     "reported_shutter_us": 2494,
@@ -12,7 +12,7 @@
   },
   {
     "clip": 32,
-    "source_sha256": "eca26aa59c7e351efa0067e8e27005c09e9cabd3a85d504df596bbd68ad467c6",
+    "source_sha256": "73b4d9f4214ed81c3e1ccb172b3c2c56a0b0f4f2b01553ccdfb51d38caeba9cc",
     "frames": 10079,
     "exposure_us": 3000,
     "reported_shutter_us": 2995,
@@ -23,7 +23,7 @@
   },
   {
     "clip": 33,
-    "source_sha256": "572e5dc2f5c9d215f8ea633ded36132ab19b100f3c0233d4712ab3b355451bce",
+    "source_sha256": "9e48db1149ff9ce37a7a2941c7f983edff9d082c5e04d62b9422aa0665d68802",
     "frames": 11891,
     "exposure_us": 2500,
     "reported_shutter_us": 2494,
@@ -34,8 +34,8 @@
   },
   {
     "clip": 34,
-    "source_sha256": "b1a1110b7880c23e6f186570f6f49518bc778cf938070e62ec93ea6e77b3bbca",
-    "frames": 10515,
+    "source_sha256": "ad57e62b323298720e07ff5bebed88b6fcaccdbc147c4afd873fe14a2b56df3e",
+    "frames": 10516,
     "exposure_us": 1000,
     "reported_shutter_us": 996,
     "conversion_gain": "lcg",
@@ -45,7 +45,7 @@
   },
   {
     "clip": 35,
-    "source_sha256": "20c78ed7ea70a7db5284d8827fbca2fddfa3351545214f2984f2a86a599f928a",
+    "source_sha256": "7afe74aae8185423415da20f2768e220c712b626c8185fcdff22f55d0d68e8c6",
     "frames": 6941,
     "exposure_us": 1000,
     "reported_shutter_us": 996,
@@ -56,7 +56,7 @@
   },
   {
     "clip": 36,
-    "source_sha256": "28f136145daebaf40d40e5a37f14fec4183f72deef7d510a39fa42fc058e4bea",
+    "source_sha256": "a4e31cad92a64834457c9410b2c00478a25f5d0db242e0789522620b7ac0bcb0",
     "frames": 5505,
     "exposure_us": 1500,
     "reported_shutter_us": 1497,
@@ -67,7 +67,7 @@
   },
   {
     "clip": 37,
-    "source_sha256": "eaf84c22d9b9b831985a3937d715156e41e5d2332cdaf56440ea6107b377ebc9",
+    "source_sha256": "2bffa85769e251ba6a30ffd50cf099bd139ddb6a644a611a28f48bdab0e03307",
     "frames": 11288,
     "exposure_us": 1000,
     "reported_shutter_us": 996,

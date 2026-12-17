@@ -83,7 +83,7 @@ python kit.py serve --work work --open
 
 页面默认在 `http://127.0.0.1:8765/`；若端口被占用，加 `--port 8766`，Agent应给出实际URL。它只在本机监听，不上传图片。
 
-**此时Agent应停下来通知用户亲自操作，不能自动确认：**
+**必须由真人完成标注，Agent不能自动确认。** 选择本机页面时，由用户亲自完成以下操作：
 
 1. 填标注人，滚轮放大原图，选择“画目标框”，框紧可确认的发光灯面。
 2. 选择“点中心”，点击该灯面的几何中心；可标多个目标。画框不会自动生成中心。
@@ -95,8 +95,34 @@ python kit.py serve --work work --open
 用户不需写YOLO标签文件。程序把审核后的框/点转换为5关键点标签，仅监督第0点；其余四点为不可见。
 审核前，模型输出只能作为建议，不能当真值。尤其不能将框中心自动充作灯中心。饱和白芯、拖影场景需根据可辨认灯面判断；判断不了就排除。
 
-`work/HUMAN_ACTION_REQUIRED.json` 明确列出状态、剩余帧数和下一步。`train`/`build`在有未审核任务时返回退出码3，并打印人工操作要求。不能由Agent伪造reviewer或批量写reviews来绕过。
-**审核全部1260帧是人工工作；“已经抽帧”不等于“已经标注”。** 除非用户主动排除，不应为减少工作量自动排除大量帧。
+`work/HUMAN_ACTION_REQUIRED.json` 明确列出状态、剩余帧数和下一步。`train`/`build`在有未审核任务时返回退出码3，并打印人工操作要求。真人多人网页标注只能按下一节导入；Agent不得直接改写审核记录。
+**审核全部1260帧是人工工作；“已经抽帧”不等于“已经标注”。** 不得为省事自动排除帧；明确拿不准的网页事件默认按排除处理，具体见下节。
+
+### 多人网页标注
+
+按用户于2026-12-17作出的决定，需要多人协作时可导出尚未审核的帧，交给真实标注者在网页系统完成人工判断，再下载并导入事件文件。真实视频不得用模拟点击、脚本或模型结果造标注。
+
+```text
+python kit.py export-web --work work --output work/web_export
+```
+
+将整个 `work/web_export/`（含 `manifest.json` 和 `images/`）交给网页标注系统。每名标注者都必须实际判断目标框、灯面几何中心、无目标或排除；坐标以原图浮点像素计。网站导出的 `annotations.jsonl` 必须来自真人实际操作，不能由 Agent 生成或代为保存。下载后放到 `work/web_import/annotations.jsonl`，再依次运行：
+
+```text
+python kit.py import-web --annotations work/web_import/annotations.jsonl --work work
+python kit.py status --work work
+python kit.py build --work work --primary-ratio 0.8
+```
+
+如需将真人明确标记为拿不准、但仍填写了 `target` 或 `no_target` 的事件按其原状态纳入审核，导入时显式添加 `--include-unsure`：
+
+```text
+python kit.py import-web --annotations work/web_import/annotations.jsonl --work work --include-unsure
+```
+
+默认情况下，最终事件 `flag_unsure=true` 会转换为 `excluded`，不会成为正例或负例；`--include-unsure` 只表示保留该真人事件自己的 `status` 及其内容，仍为 `excluded` 的事件不会变成目标或无目标。每条事件可选带非空字符串来源字段 `site_source`；不接受 `source` 别名。事件追加写入：带 `revokes_event_id` 的撤销事件只撤销所引用事件，本身不作为结果；每个任务以文件顺序最后一条未被撤销且自身 `revoked=false` 的事件为最终结果。重复导入相同文件内容和相同选项是幂等的，不会改写审核结果或重复追加历史。
+
+工具会先校验整份事件文件；任何一项失败都整体拒收，不会部分写入。原始下载文件按字节 SHA-256 保存在 `work/web_imports/<sha256>/annotations.jsonl`，同目录 `metadata.json` 记录版本、哈希、事件/撤销/最终任务统计和 `include_unsure` 选项。`status` 核对仍待标注帧；1260帧未全部由真人标注或明确排除时，`build`仍返回人工操作要求，不得绕过。
 
 ## 5. 生成数据集
 
