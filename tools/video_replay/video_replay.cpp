@@ -12,11 +12,13 @@
 #include <fstream>
 #include <iomanip>
 #include <iostream>
+#include <limits>
 #include <sstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
+#include <opencv2/core/utility.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/videoio.hpp>
 
@@ -29,6 +31,7 @@ struct CommandLine {
     std::string config_path = "config/green_detector.conf";
     std::uint64_t max_frames = 0;
     std::uint64_t frame_step = 1;
+    int opencv_threads = 1;
     bool native_resolution = false;
     bool no_overlay_video = false;
 };
@@ -71,6 +74,22 @@ CommandLine parse_command_line(int argc, char **argv)
             } else {
                 result.max_frames = number;
             }
+        } else if (argument == "--opencv-threads") {
+            const std::string value = require_value("--opencv-threads");
+            if (value.empty() ||
+                value.find_first_not_of("0123456789") != std::string::npos) {
+                throw std::runtime_error(
+                    "--opencv-threads requires a nonnegative integer");
+            }
+            std::size_t consumed = 0;
+            const std::uint64_t number = std::stoull(value, &consumed);
+            if (consumed != value.size() ||
+                number > static_cast<std::uint64_t>(
+                             std::numeric_limits<int>::max())) {
+                throw std::runtime_error(
+                    "--opencv-threads requires a nonnegative integer");
+            }
+            result.opencv_threads = static_cast<int>(number);
         } else if (argument == "--native-resolution") {
             result.native_resolution = true;
         } else if (argument == "--no-overlay-video") {
@@ -79,12 +98,19 @@ CommandLine parse_command_line(int argc, char **argv)
             std::cout
                 << "Usage: dart_video_replay --input INPUT.mp4 --output OUTPUT.mp4 "
                    "[--jsonl OUTPUT.jsonl] [--config green_detector.conf] "
-                   "[--max-frames N] [--native-resolution] [--frame-step N]\n"
+                   "[--max-frames N] [--native-resolution] [--frame-step N] "
+                   "[--opencv-threads N]\n"
                 << "       dart_video_replay --input INPUT.mp4 --no-overlay-video "
                    "--jsonl OUTPUT.jsonl [options]\n"
                 << "--max-frames limits source frames; --frame-step processes source "
                    "frames 0,N,2N,... with their original nominal timestamps.\n"
-                << "Replay uses decoded RGB, not the high-fps NV21 pipeline.\n";
+                << "--opencv-threads sets the OpenCV thread count (default: 1; 0 disables "
+                   "parallel OpenCV execution).\n"
+                << "Set debug.log_candidates=true to include candidates and aggregate "
+                   "detector diagnostics only every debug.json_log_every_n_frames; "
+                   "rejected candidates are not written individually.\n"
+                << "Host RGB replay does not emulate the board NV21 pipeline and does "
+                   "not demonstrate 180-fps board-side performance.\n";
             std::exit(0);
         } else {
             throw std::runtime_error("unknown argument: " + argument);
@@ -313,8 +339,10 @@ void write_json_line(std::ostream &output,
                      std::uint64_t frame_step,
                      bool diagnostic_only,
                      const dart::TargetEstimate &target,
-                     const std::vector<dart::GreenLightCandidateDebug> &candidates,
+                     const std::vector<dart::GreenLightCandidateDebug> *candidates,
+                     const dart::GreenDetectorDiagnostics *diagnostics,
                      double processing_ms,
+                     double detect_ms,
                      double detector_fps,
                      double average_detector_fps)
 {
@@ -326,16 +354,19 @@ void write_json_line(std::ostream &output,
           << ",\"replay_timestamps\":\"nominal_source_fps\""
           << ",\"replay_diagnostic_only\":" << (diagnostic_only ? "true" : "false")
           << ",\"processing_ms\":" << processing_ms
+          << ",\"detect_ms\":" << detect_ms
           << ",\"detector_fps\":" << detector_fps
           << ",\"average_detector_fps\":" << average_detector_fps;
-    dart::write_target_estimate_json(output, target, &candidates,
-                                     extra.str());
+    dart::write_target_estimate_json(output, target, candidates,
+                                     extra.str(), diagnostics);
     output << '\n';
 }
 
 int run(int argc, char **argv)
 {
+    const auto wall_started = std::chrono::steady_clock::now();
     const CommandLine command_line = parse_command_line(argc, argv);
+    cv::setNumThreads(command_line.opencv_threads);
     dart::ApplicationConfig config =
         dart::load_application_config(command_line.config_path);
     // This adapter cannot verify high-fps calibration or emulate the NV21
@@ -434,6 +465,8 @@ int run(int argc, char **argv)
     std::uint64_t candidate_frames = 0;
     std::uint64_t tracking_frames = 0;
     std::uint64_t lost_frames = 0;
+    std::uint64_t candidate_diagnostics_samples = 0;
+    const std::vector<dart::GreenLightCandidateDebug> empty_candidates;
     double total_processing_seconds = 0.0;
     double detector_fps_ema = 0.0;
     dart::TrackState previous_state = dart::TrackState::Lost;
@@ -476,8 +509,14 @@ int run(int argc, char **argv)
                 config.visual_motion.interval_frames) == 0) {
             motion_prior = visual_motion.update(frame, timestamp_us);
         }
+        const auto detection_started = std::chrono::steady_clock::now();
         dart::TargetEstimate target = detector.process(
             frame, timestamp_us, motion_prior.valid ? &motion_prior : nullptr);
+        const auto detection_finished = std::chrono::steady_clock::now();
+        const double detect_ms =
+            std::chrono::duration<double, std::milli>(
+                detection_finished - detection_started)
+                .count();
         if (diagnostic_only) {
             target.angles_valid = false;
             target.safe_for_control = false;
@@ -533,6 +572,22 @@ int run(int argc, char **argv)
         previous_state = detection.state;
 
         const auto &candidates = detector.last_candidates();
+        const bool sample_candidate_diagnostics =
+            config.debug.log_candidates &&
+            config.debug.json_log_every_n_frames > 0 &&
+            frame_index % static_cast<std::uint64_t>(
+                              config.debug.json_log_every_n_frames) == 0;
+        dart::GreenDetectorDiagnostics diagnostics;
+        const std::vector<dart::GreenLightCandidateDebug> *logged_candidates =
+            nullptr;
+        const dart::GreenDetectorDiagnostics *logged_diagnostics = nullptr;
+        if (sample_candidate_diagnostics) {
+            diagnostics = detector.last_diagnostics();
+            diagnostics.source_frame = frame_index;
+            logged_candidates = diagnostics.detection_ran ? &candidates
+                                                           : &empty_candidates;
+            logged_diagnostics = &diagnostics;
+        }
         if (!command_line.no_overlay_video) {
             draw_overlay(bgr,
                          target,
@@ -549,10 +604,18 @@ int run(int argc, char **argv)
                         command_line.frame_step,
                         diagnostic_only,
                         target,
-                        candidates,
+                        logged_candidates,
+                        logged_diagnostics,
                         processing_ms,
+                        detect_ms,
                         detector_fps_ema,
                         average_detector_fps);
+        if (!jsonl) {
+            throw std::runtime_error("JSONL output write failed");
+        }
+        if (sample_candidate_diagnostics) {
+            ++candidate_diagnostics_samples;
+        }
         ++processed_frames;
         ++frame_index;
     }
@@ -560,14 +623,30 @@ int run(int argc, char **argv)
     if (processed_frames == 0) {
         throw std::runtime_error("input video contains no decodable frames");
     }
+    writer.release();
+    capture.release();
+    jsonl.flush();
+    if (!jsonl) {
+        throw std::runtime_error("JSONL output flush failed");
+    }
+    jsonl.close();
+    if (!jsonl) {
+        throw std::runtime_error("JSONL output close failed");
+    }
+    const std::uintmax_t jsonl_bytes =
+        std::filesystem::file_size(command_line.jsonl_path);
+    const double wall_seconds =
+        std::chrono::duration<double>(
+            std::chrono::steady_clock::now() - wall_started)
+            .count();
     const double average_detector_fps = total_processing_seconds > 0.0
                                             ? processed_frames / total_processing_seconds
                                             : 0.0;
     std::cout << std::fixed << std::setprecision(3)
-              << "{\"input\":\"" << command_line.input_path
-              << "\",\"output\":\"" << command_line.output_path
-              << "\",\"jsonl\":\"" << command_line.jsonl_path
-              << "\",\"source_width\":" << source_width
+              << "{\"input\":" << std::quoted(command_line.input_path)
+              << ",\"output\":" << std::quoted(command_line.output_path)
+              << ",\"jsonl\":" << std::quoted(command_line.jsonl_path)
+              << ",\"source_width\":" << source_width
               << ",\"source_height\":" << source_height
               << ",\"processing_width\":" << width
               << ",\"processing_height\":" << height
@@ -575,13 +654,24 @@ int run(int argc, char **argv)
               << (command_line.native_resolution ? "true" : "false")
               << ",\"source_fps\":" << source_fps
               << ",\"output_fps\":" << output_fps
+              << ",\"opencv_threads\":" << command_line.opencv_threads
               << ",\"frame_step\":" << command_line.frame_step
+              << ",\"json_log_every_n_frames\":"
+              << config.debug.json_log_every_n_frames
+              << ",\"log_candidates\":"
+              << (config.debug.log_candidates ? "true" : "false")
               << ",\"replay_pipeline\":\"rgb\""
               << ",\"replay_timestamps\":\"nominal_source_fps\""
               << ",\"replay_diagnostic_only\":" << (diagnostic_only ? "true" : "false")
               << ",\"overlay_video\":" << (command_line.no_overlay_video ? "false" : "true")
               << ",\"source_frames_read\":" << frame_index
               << ",\"frames\":" << processed_frames
+              << ",\"candidate_diagnostics_samples\":"
+              << candidate_diagnostics_samples
+              << ",\"jsonl_bytes\":" << jsonl_bytes
+              << ",\"wall_seconds\":" << wall_seconds
+              << ",\"wall_ms_per_processed_frame\":"
+              << wall_seconds * 1000.0 / processed_frames
               << ",\"valid_frames\":" << valid_frames
               << ",\"observed_frames\":" << observed_frames
               << ",\"predicted_frames\":" << predicted_frames

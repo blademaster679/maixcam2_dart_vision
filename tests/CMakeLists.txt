@@ -252,3 +252,13 @@ add_executable(track_continuity_tests test_track_continuity.cpp)
 target_compile_features(track_continuity_tests PRIVATE cxx_std_17)
 target_include_directories(track_continuity_tests PRIVATE ../main/include)
 add_test(NAME track_continuity_tests COMMAND track_continuity_tests)
+add_executable(candidate_diagnostics_tests
+    test_candidate_diagnostics.cpp
+    "${HOST_SOURCE_DIR}/green_detector.cpp"
+    "${HOST_SOURCE_DIR}/green_detector_core.cpp"
+    "${HOST_SOURCE_DIR}/target_fusion.cpp"
+    "${HOST_SOURCE_DIR}/target_json.cpp")
+target_compile_features(candidate_diagnostics_tests PRIVATE cxx_std_17)
+target_include_directories(candidate_diagnostics_tests PRIVATE stubs ../main/include)
+target_link_libraries(candidate_diagnostics_tests PRIVATE Threads::Threads)
+add_test(NAME candidate_diagnostics_tests COMMAND candidate_diagnostics_tests)

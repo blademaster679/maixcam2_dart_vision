@@ -19,6 +19,21 @@ void write_json_string(std::ostream &output, const std::string &value)
     output << '"';
 }
 
+const char *green_candidate_source_name(GreenCandidateSource source)
+{
+    switch (source) {
+    case GreenCandidateSource::Unknown:
+        return "unknown";
+    case GreenCandidateSource::Halo:
+        return "halo";
+    case GreenCandidateSource::SaturatedCore:
+        return "saturated_core";
+    case GreenCandidateSource::NormalizedResponse:
+        return "normalized_response";
+    }
+    return "unknown";
+}
+
 void write_pixel_measurement(std::ostream &output, const PixelMeasurement &m)
 {
     output << "{\"schema_version\":1,\"valid\":" << (m.valid ? "true":"false")
@@ -106,7 +121,9 @@ void write_candidate_list_json(
         }
         const auto &candidate = candidates[index];
         output << std::fixed << std::setprecision(6)
-               << "{\"center_x\":" << candidate.center_x
+               << "{\"source\":";
+        write_json_string(output, green_candidate_source_name(candidate.source));
+        output << ",\"center_x\":" << candidate.center_x
                << ",\"center_y\":" << candidate.center_y
                << ",\"bbox_x\":" << candidate.bbox_x
                << ",\"bbox_y\":" << candidate.bbox_y
@@ -133,7 +150,10 @@ void write_candidate_list_json(
                << ",\"saturated_core\":"
                << (candidate.saturated_core ? "true" : "false")
                << ",\"selected\":"
-               << (candidate.selected ? "true" : "false") << '}';
+               << (candidate.selected ? "true" : "false")
+               << ",\"appearance_score\":" << candidate.appearance_score
+               << ",\"radial_support\":" << candidate.radial_support
+               << ",\"axis_ratio\":" << candidate.axis_ratio << '}';
     }
     output << ']';
 }
@@ -142,7 +162,8 @@ void write_target_estimate_json(
     std::ostream &output,
     const TargetEstimate &target,
     const std::vector<GreenLightCandidateDebug> *candidates,
-    const std::string &extra_fields)
+    const std::string &extra_fields,
+    const GreenDetectorDiagnostics *diagnostics)
 {
     if (!extra_fields.empty() && extra_fields.front() != ',') {
         throw std::invalid_argument("TargetEstimate JSON extra fields must begin with ','");
@@ -251,12 +272,35 @@ void write_target_estimate_json(
             << ",\"expires_at_us\":" << r.expires_at_us << ",\"center_x\":" << r.x << ",\"center_y\":" << r.y
             << ",\"velocity_valid\":" << (r.velocity_valid?"true":"false")
             << ",\"velocity_x_px_s\":" << r.vx << ",\"velocity_y_px_s\":" << r.vy
-            << ",\"fit_rms_px\":" << r.fit_rms_px << ",\"reason\":\"" << r.reason << "\"}";
+            << ",\"fit_rms_px\":" << r.fit_rms_px << ",\"reason\":";
+        write_json_string(output, r.reason);
+        output << '}';
     }
     if (candidates != nullptr) {
         output << ",\"candidate_count\":" << candidates->size()
                << ",\"candidates\":";
         write_candidate_list_json(output, *candidates);
+    }
+    if (diagnostics != nullptr) {
+        output << ",\"detector_diagnostics\":{\"source_frame\":"
+               << diagnostics->source_frame
+               << ",\"detection_ran\":"
+               << (diagnostics->detection_ran ? "true" : "false")
+               << ",\"seeds_examined\":" << diagnostics->seeds_examined
+               << ",\"candidates_accepted\":" << diagnostics->candidates_accepted
+               << ",\"rejected_no_seed\":" << diagnostics->rejected_no_seed
+               << ",\"rejected_size\":" << diagnostics->rejected_size
+               << ",\"rejected_color_contrast\":"
+               << diagnostics->rejected_color_contrast
+               << ",\"rejected_shape_support\":"
+               << diagnostics->rejected_shape_support
+               << ",\"rejected_score\":" << diagnostics->rejected_score
+               << ",\"rejected_capture_cone\":"
+               << diagnostics->rejected_capture_cone
+               << ",\"rejected_association\":"
+               << diagnostics->rejected_association
+               << ",\"rejected_confirmation\":"
+               << diagnostics->rejected_confirmation << '}';
     }
     output << extra_fields << '}';
 }
@@ -264,10 +308,12 @@ void write_target_estimate_json(
 std::string target_estimate_json(
     const TargetEstimate &target,
     const std::vector<GreenLightCandidateDebug> *candidates,
-    const std::string &extra_fields)
+    const std::string &extra_fields,
+    const GreenDetectorDiagnostics *diagnostics)
 {
     std::ostringstream output;
-    write_target_estimate_json(output, target, candidates, extra_fields);
+    write_target_estimate_json(
+        output, target, candidates, extra_fields, diagnostics);
     return output.str();
 }
 
