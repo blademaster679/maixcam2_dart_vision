@@ -2237,6 +2237,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
 
             Candidate candidate;
             candidate.observation = observation;
+            candidate.debug.source = public_candidate_source(observation.source);
             candidate.debug.center_x = center_x;
             candidate.debug.center_y = center_y;
             candidate.debug.bbox_x = observation.bbox_x;
