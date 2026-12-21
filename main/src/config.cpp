@@ -182,6 +182,10 @@ void validate(const ApplicationConfig &config)
     if (config.detector.sample_grid <= 0 || config.detector.ring_margin_px < 0) {
         throw std::runtime_error("sampling settings are invalid");
     }
+    if (config.detector.saturated_core_scan_stride_px < 1 ||
+        config.detector.saturated_core_scan_stride_px > 8) {
+        throw std::runtime_error("saturated core scan stride must be in [1, 8] pixels");
+    }
     if (config.detector.max_green_candidates <= 0 ||
         config.detector.classical_interval_frames <= 0 ||
         config.detector.multiscale_downsample <= 0 ||
@@ -292,7 +296,7 @@ void validate(const ApplicationConfig &config)
         config.armor.max_green_lateral_to_separation < 0.0F ||
         config.armor.min_geometry_confidence < 0.0F ||
         config.armor.min_geometry_confidence > 1.0F ||
-        config.armor.required_pose_hits <= 0 || config.armor.aim_blend_ms < 0 ||
+        config.armor.required_pose_hits <= 0 || config.armor.align_blend_ms < 0 ||
         config.armor.confirmation_hits <= 0 || config.armor.confirmation_hits > 100 ||
         config.armor.confirmation_max_gap_ms <= 0 || config.armor.confirmation_max_gap_ms > 1000 ||
         config.armor.cache_max_age_ms < 0) {
@@ -457,6 +461,7 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "performance.multiscale_tracking_min_scan_step_px") config.detector.multiscale_tracking_min_scan_step_px = parse_int(key, value);
         else if (key == "performance.multiscale_capture_cone_only") config.detector.multiscale_capture_cone_only = parse_bool(key, value);
         else if (key == "performance.multiscale_tracking_roi_radius_px") config.detector.multiscale_tracking_roi_radius_px = parse_float(key, value);
+        else if (key == "performance.saturated_core_scan_stride_px") config.detector.saturated_core_scan_stride_px = parse_int(key, value);
         else if (key == "performance.multiscale_full_refresh_interval") config.detector.multiscale_full_refresh_interval = parse_int(key, value);
         else if (key == "multiscale.min_green_response") config.detector.min_normalized_green_response = parse_float(key, value);
         else if (key == "multiscale.min_inner_brightness") config.detector.min_normalized_inner_brightness = parse_float(key, value);
@@ -498,7 +503,7 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "armor.required_pose_hits") config.armor.required_pose_hits = parse_int(key, value);
         else if (key == "armor.confirmation_hits") config.armor.confirmation_hits = parse_int(key, value);
         else if (key == "armor.confirmation_max_gap_ms") config.armor.confirmation_max_gap_ms = parse_int(key, value);
-        else if (key == "armor.aim_blend_ms") config.armor.aim_blend_ms = parse_int(key, value);
+        else if (key == "armor.align_blend_ms") config.armor.align_blend_ms = parse_int(key, value);
         else if (key == "armor.cache_max_age_ms") config.armor.cache_max_age_ms = parse_int(key, value);
         else if (key == "target_geometry.pose_enabled") config.target_geometry.pose_enabled = parse_bool(key, value);
         else if (key == "target_geometry.bar_separation_m") config.target_geometry.bar_separation_m = parse_float(key, value);

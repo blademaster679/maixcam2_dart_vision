@@ -165,13 +165,13 @@ TargetEstimate predict_full180_output(const TargetEstimate &source,
     t.armor=ArmorDetection{}; t.pose=TargetPose{};
     t.armor_source_received_us=0;
     t.model_ran=false; t.model_inference_ms=0;
-    t.guidance_mode=GuidanceMode::LampApproach;
-    t.aim_point={t.green.center_x,t.green.center_y,t.valid};
+    t.steering_mode=SteeringMode::LampApproach;
+    t.align_point={t.green.center_x,t.green.center_y,t.valid};
     t.confidence=t.valid ? t.green.confidence : 0;
-    if(t.green.state==TrackState::Candidate) t.state=GuidanceTrackState::Acquiring;
-    else if(t.green.valid) t.state=GuidanceTrackState::Coasting;
-    else if(source.state!=GuidanceTrackState::Search)
-        t.state=t.measurement_age_us>=500000 ? GuidanceTrackState::Search : GuidanceTrackState::Reacquire;
+    if(t.green.state==TrackState::Candidate) t.state=SteeringTrackState::Acquiring;
+    else if(t.green.valid) t.state=SteeringTrackState::Coasting;
+    else if(source.state!=SteeringTrackState::Search)
+        t.state=t.measurement_age_us>=500000 ? SteeringTrackState::Search : SteeringTrackState::Reacquire;
     invalidate_uncalibrated(t);return t;
 }
 bool PixelMeasurementDelivery::transfer(TargetEstimate &output,

@@ -290,12 +290,12 @@ struct ApproachPipeline::Impl {
                     static_cast<uint64_t>(config.detector.control_prediction_max_age_ms)*1000 &&
                     target.green.missed_frames<=config.detector.control_prediction_max_frames);
                 target.valid=target.green.valid && target.model_confirmed && fresh;
-                target.state=target.green.state==TrackState::Candidate?GuidanceTrackState::Acquiring:
-                    (target.green.valid?(target.predicted?GuidanceTrackState::Coasting:GuidanceTrackState::Tracking):GuidanceTrackState::Search);
+                target.state=target.green.state==TrackState::Candidate?SteeringTrackState::Acquiring:
+                    (target.green.valid?(target.predicted?SteeringTrackState::Coasting:SteeringTrackState::Tracking):SteeringTrackState::Search);
                 target.classical_detection_ran=raw.classical_detection_ran;
                 target.classical_detection_ms=raw.classical_detection_ms;
                 target.pixel_measurement=raw.pixel_measurement;
-                target.aim_point={target.green.center_x,target.green.center_y,target.valid};
+                target.align_point={target.green.center_x,target.green.center_y,target.valid};
                 target.confidence=target.valid?target.green.confidence:0;
                 invalidate_uncalibrated(target);
                 pixel_sources.publish(raw);

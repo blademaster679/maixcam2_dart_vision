@@ -207,8 +207,8 @@ HighFpsGreenFrame HighFpsGreen::process(const Nv21View &view, const FrameMetadat
         target.position_measurement_fused=position_.measurement_fused();
         target.timestamp_us=source.received_us;target.measurement_age_us=target.green.measurement_age_us;
         target.predicted=target.green.predicted;
-        target.state=target.green.state==TrackState::Candidate ? GuidanceTrackState::Acquiring :
-            (target.green.valid ? (target.green.predicted?GuidanceTrackState::Coasting:GuidanceTrackState::Tracking) : GuidanceTrackState::Search);
+        target.state=target.green.state==TrackState::Candidate ? SteeringTrackState::Acquiring :
+            (target.green.valid ? (target.green.predicted?SteeringTrackState::Coasting:SteeringTrackState::Tracking) : SteeringTrackState::Search);
     }
     target.source_metadata_valid = true; target.source_sequence = source.sequence;
     target.source_pts_raw = source.pts_raw; target.source_received_us = source.received_us;
@@ -234,7 +234,7 @@ HighFpsGreenFrame HighFpsGreen::process(const Nv21View &view, const FrameMetadat
         (target.green.measurement_age_us <= static_cast<uint64_t>(config_.detector.control_prediction_max_age_ms) * 1000 &&
          target.green.missed_frames <= config_.detector.control_prediction_max_frames);
     target.valid = target.green.valid && identity && fresh_prediction;
-    target.aim_point = {target.green.center_x, target.green.center_y, target.valid};
+    target.align_point = {target.green.center_x, target.green.center_y, target.valid};
     target.confidence = target.valid ? target.green.confidence : 0;
     invalidate_uncalibrated(target);
     result.generation = generation_;
