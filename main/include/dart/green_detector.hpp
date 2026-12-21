@@ -19,7 +19,7 @@ enum class TrackState {
     Tracking,
 };
 
-enum class GuidanceTrackState {
+enum class SteeringTrackState {
     Search,
     Acquiring,
     Tracking,
@@ -27,7 +27,7 @@ enum class GuidanceTrackState {
     Reacquire,
 };
 
-enum class GuidanceMode {
+enum class SteeringMode {
     LampApproach,
     Fused,       // Legacy schema value; never emitted by the green-only pipeline.
     ArmorImpact, // Legacy schema value; never emitted by the green-only pipeline.
@@ -39,8 +39,8 @@ enum class ArmorColor {
     Blue,
 };
 
-const char *guidance_track_state_name(GuidanceTrackState state);
-const char *guidance_mode_name(GuidanceMode mode);
+const char *steering_track_state_name(SteeringTrackState state);
+const char *steering_mode_name(SteeringMode mode);
 const char *armor_color_name(ArmorColor color);
 
 struct Point2f {
@@ -153,8 +153,8 @@ struct TargetEstimate {
     bool source_metadata_valid = false;
     uint64_t timestamp_us = 0;
     uint64_t measurement_age_us = 0;
-    GuidanceTrackState state = GuidanceTrackState::Search;
-    GuidanceMode guidance_mode = GuidanceMode::LampApproach;
+    SteeringTrackState state = SteeringTrackState::Search;
+    SteeringMode steering_mode = SteeringMode::LampApproach;
     bool valid = false;
     bool safe_for_control = false;
     bool predicted = false;
@@ -176,7 +176,7 @@ struct TargetEstimate {
     ArmorDetection armor; // Reserved, always invalid; never a geometric inference.
     TargetPose pose;      // Reserved, always invalid in the green-only pipeline.
 
-    Point2f aim_point;
+    Point2f align_point;
     std::array<float, 3> line_of_sight_camera{0.0F, 0.0F, 1.0F};
     std::array<float, 2> line_of_sight_rate_rad_s{};
     std::array<float, 2> angular_covariance{};
@@ -375,7 +375,7 @@ struct ArmorConfig {
     // Consecutive consistent fresh pair observations, not cached outputs.
     int confirmation_hits = 3;
     int confirmation_max_gap_ms = 100;
-    int aim_blend_ms = 100;
+    int align_blend_ms = 100;
     int cache_max_age_ms = 50;
 };
 

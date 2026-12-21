@@ -292,7 +292,7 @@ void validate(const ApplicationConfig &config)
         config.armor.max_green_lateral_to_separation < 0.0F ||
         config.armor.min_geometry_confidence < 0.0F ||
         config.armor.min_geometry_confidence > 1.0F ||
-        config.armor.required_pose_hits <= 0 || config.armor.aim_blend_ms < 0 ||
+        config.armor.required_pose_hits <= 0 || config.armor.align_blend_ms < 0 ||
         config.armor.confirmation_hits <= 0 || config.armor.confirmation_hits > 100 ||
         config.armor.confirmation_max_gap_ms <= 0 || config.armor.confirmation_max_gap_ms > 1000 ||
         config.armor.cache_max_age_ms < 0) {
@@ -498,7 +498,7 @@ ApplicationConfig load_application_config(const std::string &path)
         else if (key == "armor.required_pose_hits") config.armor.required_pose_hits = parse_int(key, value);
         else if (key == "armor.confirmation_hits") config.armor.confirmation_hits = parse_int(key, value);
         else if (key == "armor.confirmation_max_gap_ms") config.armor.confirmation_max_gap_ms = parse_int(key, value);
-        else if (key == "armor.aim_blend_ms") config.armor.aim_blend_ms = parse_int(key, value);
+        else if (key == "armor.align_blend_ms") config.armor.align_blend_ms = parse_int(key, value);
         else if (key == "armor.cache_max_age_ms") config.armor.cache_max_age_ms = parse_int(key, value);
         else if (key == "target_geometry.pose_enabled") config.target_geometry.pose_enabled = parse_bool(key, value);
         else if (key == "target_geometry.bar_separation_m") config.target_geometry.bar_separation_m = parse_float(key, value);

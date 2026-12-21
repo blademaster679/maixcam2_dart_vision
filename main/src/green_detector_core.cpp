@@ -98,31 +98,31 @@ const char *track_state_name(TrackState state)
     return "UNKNOWN";
 }
 
-const char *guidance_track_state_name(GuidanceTrackState state)
+const char *steering_track_state_name(SteeringTrackState state)
 {
     switch (state) {
-    case GuidanceTrackState::Search:
+    case SteeringTrackState::Search:
         return "SEARCH";
-    case GuidanceTrackState::Acquiring:
+    case SteeringTrackState::Acquiring:
         return "ACQUIRING";
-    case GuidanceTrackState::Tracking:
+    case SteeringTrackState::Tracking:
         return "TRACKING";
-    case GuidanceTrackState::Coasting:
+    case SteeringTrackState::Coasting:
         return "COASTING";
-    case GuidanceTrackState::Reacquire:
+    case SteeringTrackState::Reacquire:
         return "REACQUIRE";
     }
     return "UNKNOWN";
 }
 
-const char *guidance_mode_name(GuidanceMode mode)
+const char *steering_mode_name(SteeringMode mode)
 {
     switch (mode) {
-    case GuidanceMode::LampApproach:
+    case SteeringMode::LampApproach:
         return "LAMP_APPROACH";
-    case GuidanceMode::Fused:
+    case SteeringMode::Fused:
         return "FUSED";
-    case GuidanceMode::ArmorImpact:
+    case SteeringMode::ArmorImpact:
         return "ARMOR_IMPACT";
     }
     return "UNKNOWN";
@@ -721,7 +721,7 @@ GreenLightDetection TemporalTracker::update(const CandidateObservation *candidat
                                 : 1.0F;
 
     // A tentative observation is useful for visualization, but must not be
-    // consumed by aiming/control until the same physical candidate has been
+    // consumed by aligning/control until the same physical candidate has been
     // confirmed across multiple frames.
     result.valid = track_state_ == TrackState::Tracking;
     result.state = track_state_;

@@ -150,7 +150,7 @@ void write_target_estimate_json(
     const auto &green = target.green;
     output << std::fixed << std::setprecision(6)
            << "{\"schema_version\":" << target.schema_version
-           << ",\"target_kind\":\"green_lamp\",\"aim_reference\":\"green_lamp\""
+           << ",\"target_kind\":\"green_lamp\",\"align_reference\":\"green_lamp\""
            << ",\"timestamp_us\":" << target.timestamp_us
            << ",\"measurement_age_us\":" << target.measurement_age_us
            << ",\"angles_valid\":" << (target.angles_valid ? "true" : "false")
@@ -182,10 +182,10 @@ void write_target_estimate_json(
            << ",\"position_measurement_fused\":" << (target.position_measurement_fused ? "true" : "false")
            << ",\"position_source_sequence\":" << target.position_source_sequence
            << ",\"position_source_received_us\":" << target.position_source_received_us
-           << ",\"guidance_state\":\""
-           << guidance_track_state_name(target.state) << '"'
-           << ",\"guidance_mode\":\""
-           << guidance_mode_name(target.guidance_mode) << '"'
+           << ",\"steering_state\":\""
+           << steering_track_state_name(target.state) << '"'
+           << ",\"steering_mode\":\""
+           << steering_mode_name(target.steering_mode) << '"'
            // v0.1 compatibility fields.
            << ",\"state\":\"" << track_state_name(green.state) << '"'
            << ",\"center_x\":" << green.center_x
@@ -225,8 +225,8 @@ void write_target_estimate_json(
            << target.pose.orientation_wxyz[3]
            << "],\"distance_m\":" << target.pose.distance_m
            << ",\"reprojection_error_px\":"
-           << target.pose.reprojection_error_px << "},\"aim_point\":";
-    write_point(output, target.aim_point);
+           << target.pose.reprojection_error_px << "},\"align_point\":";
+    write_point(output, target.align_point);
     output << ",\"line_of_sight_camera\":["
            << target.line_of_sight_camera[0] << ','
            << target.line_of_sight_camera[1] << ','

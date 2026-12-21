@@ -231,10 +231,10 @@ void draw_overlay(cv::Mat &frame,
                     static_cast<int>(std::lround(target.armor.center.y))},
                    armor_color, 7, box_thickness);
     }
-    if (target.aim_point.valid) {
+    if (target.align_point.valid) {
         draw_cross(frame,
-                   {static_cast<int>(std::lround(target.aim_point.x)),
-                    static_cast<int>(std::lround(target.aim_point.y))},
+                   {static_cast<int>(std::lround(target.align_point.x)),
+                    static_cast<int>(std::lround(target.align_point.y))},
                    target.safe_for_control ? cv::Scalar(255, 255, 255)
                                            : cv::Scalar(80, 80, 255),
                    11, box_thickness);
@@ -249,9 +249,9 @@ void draw_overlay(cv::Mat &frame,
         }
         stream << "  State: " << dart::track_state_name(detection.state)
                << (detection.predicted ? " (predicted)" : "")
-               << "  Guidance: "
-               << dart::guidance_track_state_name(target.state)
-               << '/' << dart::guidance_mode_name(target.guidance_mode)
+               << "  Steering: "
+               << dart::steering_track_state_name(target.state)
+               << '/' << dart::steering_mode_name(target.steering_mode)
                << "  Safe: " << (target.safe_for_control ? "YES" : "NO")
                << "  Candidates: " << candidates.size();
         lines.push_back(stream.str());

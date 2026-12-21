@@ -1,10 +1,10 @@
 id: dart_green_detect
-name: Dart Target Guidance
-name[zh]: 飞镖目标制导
+name: Dart Target Steering
+name[zh]: 飞镖目标引导
 version: 0.2.0
 author: RoboMaster Team
-desc: Hybrid lamp and armor guidance for MaixCAM2
-desc[zh]: 用于 MaixCAM2 的绿灯与装甲板混合制导程序
+desc: Hybrid lamp and armor steering for MaixCAM2
+desc[zh]: 用于 MaixCAM2 的绿灯与装甲板混合引导程序
 files:
   config/green_detector.conf: green_detector.conf
   main.sh: main.sh

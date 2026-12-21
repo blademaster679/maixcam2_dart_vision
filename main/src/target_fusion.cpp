@@ -172,22 +172,22 @@ TargetEstimate GreenLightDetector::process(
         model_lamp_consistent;
     switch (result.green.state) {
     case TrackState::Candidate:
-        result.state = GuidanceTrackState::Acquiring;
+        result.state = SteeringTrackState::Acquiring;
         break;
     case TrackState::Tracking:
         if (!result.green.valid) {
-            result.state = GuidanceTrackState::Reacquire;
+            result.state = SteeringTrackState::Reacquire;
         } else {
             result.state = result.green.predicted
-                               ? GuidanceTrackState::Coasting
-                               : GuidanceTrackState::Tracking;
+                               ? SteeringTrackState::Coasting
+                               : SteeringTrackState::Tracking;
         }
         break;
     case TrackState::Lost:
         result.state = last_output_timestamp_us_ > 0 &&
                                timestamp_us - last_output_timestamp_us_ < 500000U
-                           ? GuidanceTrackState::Reacquire
-                           : GuidanceTrackState::Search;
+                           ? SteeringTrackState::Reacquire
+                           : SteeringTrackState::Search;
         break;
     }
 
@@ -204,14 +204,14 @@ TargetEstimate GreenLightDetector::process(
                               prediction_is_control_fresh && model_gate;
 
     if (result.green.valid) {
-        result.aim_point = point(result.green.center_x, result.green.center_y);
+        result.align_point = point(result.green.center_x, result.green.center_y);
     }
-    std::array<float, 2> aim_angles{};
-    if (result.aim_point.valid) {
-        aim_angles = detail::pixel_to_angles(
-            result.aim_point.x, result.aim_point.y, config_.camera_model);
-        result.yaw_rad = aim_angles[0];
-        result.pitch_rad = aim_angles[1];
+    std::array<float, 2> align_angles{};
+    if (result.align_point.valid) {
+        align_angles = detail::pixel_to_angles(
+            result.align_point.x, result.align_point.y, config_.camera_model);
+        result.yaw_rad = align_angles[0];
+        result.pitch_rad = align_angles[1];
         const float ray_x = std::tan(result.yaw_rad);
         const float ray_y = -std::tan(result.pitch_rad);
         const float ray_norm = std::sqrt(ray_x * ray_x + ray_y * ray_y + 1.0F);
@@ -228,9 +228,9 @@ TargetEstimate GreenLightDetector::process(
         last_output_timestamp_us_ = timestamp_us;
     }
     if (last_output_timestamp_us_ > 0 && timestamp_us > last_output_timestamp_us_ &&
-        result.state == GuidanceTrackState::Reacquire &&
+        result.state == SteeringTrackState::Reacquire &&
         timestamp_us - last_output_timestamp_us_ >= 500000U) {
-        result.state = GuidanceTrackState::Search;
+        result.state = SteeringTrackState::Search;
     }
     return result;
 }

@@ -216,11 +216,11 @@ public:
             t.green.missed_frames<=config_.detector.control_prediction_max_frames);
         t.valid=t.green.valid && t.model_confirmed && fresh;
         t.confidence=t.valid?t.green.confidence:0;
-        t.aim_point={t.green.center_x,t.green.center_y,t.valid};
+        t.align_point={t.green.center_x,t.green.center_y,t.valid};
         t.model_ran=false;t.model_inference_ms=0;t.armor={};t.pose={};t.armor_source_received_us=0;
-        t.guidance_mode=GuidanceMode::LampApproach;
-        t.state=t.green.state==TrackState::Candidate?GuidanceTrackState::Acquiring:
-            (t.green.valid?GuidanceTrackState::Coasting:GuidanceTrackState::Search);
+        t.steering_mode=SteeringMode::LampApproach;
+        t.state=t.green.state==TrackState::Candidate?SteeringTrackState::Acquiring:
+            (t.green.valid?SteeringTrackState::Coasting:SteeringTrackState::Search);
         if(t.pixel_measurement.valid && (t.pixel_measurement.source_sequence!=latest_source_.sequence ||
             t.pixel_measurement.timestamp_us!=latest_source_.received_us))t.pixel_measurement={};
         result.roi_size_hint=position_.has_track(now)?position_.last_reliable_size(now):0;

@@ -31,7 +31,7 @@ dart::ArmorConfig armor_config() {
     config.min_green_size_px = 1;
     // Exercise exposure scaling above the configurable sensor-noise floor.
     config.min_brightness = 0.025F;
-    config.aim_blend_ms = 0;
+    config.align_blend_ms = 0;
     return config;
 }
 
@@ -85,15 +85,15 @@ dart::TargetEstimate region(dart::GreenLightDetector &detector, maix::image::Ima
 void require_green_only(const dart::TargetEstimate &t) {
     check(!t.armor_detection_ran && !t.armor.valid && !t.pose.valid &&
           t.armor_source_received_us == 0, "no measured or inferred armor is emitted");
-    check(t.guidance_mode == dart::GuidanceMode::LampApproach, "aim never changes target type");
+    check(t.steering_mode == dart::SteeringMode::LampApproach, "align never changes target type");
     if (t.green.valid) {
-        check(t.aim_point.valid && t.aim_point.x == t.green.center_x &&
-              t.aim_point.y == t.green.center_y, "aim stays on the green tracking output");
+        check(t.align_point.valid && t.align_point.x == t.green.center_x &&
+              t.align_point.y == t.green.center_y, "align stays on the green tracking output");
         check(t.confidence == t.green.confidence, "confidence has no absent armor penalty");
     }
 }
 
-void test_bars_cannot_move_aim_or_change_green_tracking() {
+void test_bars_cannot_move_align_or_change_green_tracking() {
     for (float angle : {0.f, 45.f, 90.f, 180.f}) {
         auto cfg = green_config();
         dart::GreenLightDetector full(cfg, armor_config());
@@ -160,7 +160,7 @@ void test_model_confirmation_has_no_armor_bypass() {
     check(t.green.valid && !t.safe_for_control,"visible bars cannot bypass rejected model identity");
     std::ostringstream output;dart::write_target_estimate_json(output,t);
     check(output.str().find("\"target_kind\":\"green_lamp\"")!=std::string::npos &&
-          output.str().find("\"aim_reference\":\"green_lamp\"")!=std::string::npos &&
+          output.str().find("\"align_reference\":\"green_lamp\"")!=std::string::npos &&
           output.str().find("\"armor_detection_ran\":false")!=std::string::npos,
           "serialized output identifies a green lamp and retains invalid compatibility fields");
 }
@@ -178,7 +178,7 @@ void test_unsupported_pose_is_explicit() {
 }
 } // namespace
 int main() {
-    test_bars_cannot_move_aim_or_change_green_tracking();
+    test_bars_cannot_move_align_or_change_green_tracking();
     test_legacy_force_scan_and_roi_translation();
     test_model_confirmation_has_no_armor_bypass();
     test_unsupported_pose_is_explicit();

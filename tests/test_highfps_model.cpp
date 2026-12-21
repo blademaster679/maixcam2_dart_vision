@@ -61,7 +61,7 @@ int main(){
     dart::detail::TemporalTracker tracker(c.detector);
     dart::TargetEstimate source;source.source_received_us=1000000;source.model_confirmed=false;
     auto output=dart::predict_full180_output(source,tracker,c,1001000);
-    assert(!output.valid && !output.aim_point.valid && !output.model_ran && !output.safe_for_control);
+    assert(!output.valid && !output.align_point.valid && !output.model_ran && !output.safe_for_control);
     source.model_confirmed=true;source.model_source_received_us=900000;
     output=dart::predict_full180_output(source,tracker,c,1001000);
     assert(!output.model_confirmed && !output.valid);

@@ -837,15 +837,15 @@ void test_full180_green_prediction()
     }
     check(source.green.valid,"confirmed lamp for green prediction test");
     source.armor.valid=true;source.armor_source_received_us=source.source_received_us;
-    source.state=dart::GuidanceTrackState::Tracking;
-    source.aim_point={source.green.center_x+20,source.green.center_y+30,true};
-    for(auto mode:{dart::GuidanceMode::Fused,dart::GuidanceMode::ArmorImpact}) {
-        source.guidance_mode=mode;
+    source.state=dart::SteeringTrackState::Tracking;
+    source.align_point={source.green.center_x+20,source.green.center_y+30,true};
+    for(auto mode:{dart::SteeringMode::Fused,dart::SteeringMode::ArmorImpact}) {
+        source.steering_mode=mode;
         auto predicted=dart::predict_full180_output(source,tracker,c,source.source_received_us+5556);
-        check(predicted.guidance_mode==dart::GuidanceMode::LampApproach && !predicted.armor.valid,
+        check(predicted.steering_mode==dart::SteeringMode::LampApproach && !predicted.armor.valid,
               "180Hz green output cannot revive legacy armor fusion");
-        check(std::abs(predicted.aim_point.x-predicted.green.center_x)<.001 &&
-              std::abs(predicted.aim_point.y-predicted.green.center_y)<.001,
+        check(std::abs(predicted.align_point.x-predicted.green.center_x)<.001 &&
+              std::abs(predicted.align_point.y-predicted.green.center_y)<.001,
               "legacy fused offset is never applied to a green-only prediction");
         check(predicted.armor_source_received_us==0 && !predicted.pose.valid && !predicted.model_ran,
               "prediction clears removed geometry and does not claim current model inference");
@@ -854,10 +854,10 @@ void test_full180_green_prediction()
     }
     auto expired=dart::predict_full180_output(source,tracker,c,
         source.source_received_us+static_cast<uint64_t>(c.armor.cache_max_age_ms)*1000+1);
-    check(!expired.armor.valid && expired.guidance_mode==dart::GuidanceMode::LampApproach,
+    check(!expired.armor.valid && expired.steering_mode==dart::SteeringMode::LampApproach,
           "green prediction has no cached geometry");
     auto lost=dart::predict_full180_output(source,tracker,c,source.source_received_us+600000);
-    check(!lost.valid && lost.state==dart::GuidanceTrackState::Search,"stopped measurements age out into full search");
+    check(!lost.valid && lost.state==dart::SteeringTrackState::Search,"stopped measurements age out into full search");
 }
 
 void test_pipeline_shutdown_and_map_failure()
