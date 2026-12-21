@@ -543,6 +543,10 @@ void test_normalized_multiscale_and_capture_cone()
     check(!detector.last_candidates().empty() &&
               detector.last_candidates().front().normalized_response > 0.0F,
           "multi-scale candidate exposes its normalized response");
+    check(!detector.last_candidates().empty() &&
+              detector.last_candidates().front().source ==
+                  dart::GreenCandidateSource::NormalizedResponse,
+          "multi-scale candidate exposes its normalized response source");
 
     maix::image::Image dark_noise(96, 72);
     dark_noise.fill_rect(0, 0, 96, 72, 180, 180, 180);

@@ -457,8 +457,16 @@ bool has_bright_green_evidence(const uint8_t *rgb,
     return false;
 }
 
+enum class LampAppearanceRejection : uint8_t {
+    None,
+    Size,
+    ColorContrast,
+    ShapeSupport,
+};
+
 struct LampAppearance {
     bool valid = false;
+    LampAppearanceRejection rejection = LampAppearanceRejection::None;
     float color_fraction = 0.0F;
     float relative_contrast = 0.0F;
     float radial_support = 0.0F;
@@ -481,9 +489,15 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
     const int radius = std::max(1, diameter / 2);
     const int outer = std::min(std::max(radius + 3, diameter),
         std::min({cx, cy, width - 1 - cx, height - 1 - cy}));
-    if (outer > 128) return result; // bound component-validation work
+    if (outer > 128) {
+        result.rejection = LampAppearanceRejection::Size;
+        return result; // bound component-validation work
+    }
     // Incomplete surroundings cannot establish a closed lamp appearance.
-    if (outer < radius + 3) return result;
+    if (outer < radius + 3) {
+        result.rejection = LampAppearanceRejection::Size;
+        return result;
+    }
     std::array<double, 8> sector_sum{};
     std::array<int, 8> sector_count{};
     double luminance_sum = 0, mass = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
@@ -519,17 +533,25 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
         }
     }
     result.color_fraction = static_cast<float>(colored) / count;
-    if (colored < 2 || result.color_fraction < config.lamp_min_color_fraction)
+    if (colored < 2 || result.color_fraction < config.lamp_min_color_fraction) {
+        result.rejection = LampAppearanceRejection::ColorContrast;
         return result;
+    }
     // A white reflection on a broad green surface has a bright core but no
     // localized green support. Require its chromatic halo to stand out too.
     if (peak_margin - boundary_margin / std::max(1, boundary_count) <
-        std::max(4.0F, config.lamp_min_relative_contrast * peak_margin)) return result;
+        std::max(4.0F, config.lamp_min_relative_contrast * peak_margin)) {
+        result.rejection = LampAppearanceRejection::ColorContrast;
+        return result;
+    }
     const float inside = static_cast<float>(luminance_sum / count);
     float background = 0;
     int directions = 0;
     for (std::size_t i = 0; i < sector_sum.size(); ++i) {
-        if (!sector_count[i]) return result;
+        if (!sector_count[i]) {
+            result.rejection = LampAppearanceRejection::ShapeSupport;
+            return result;
+        }
         const float surrounding = static_cast<float>(sector_sum[i] / sector_count[i]);
         background += surrounding / 8;
         if (inside - surrounding >= std::max(4.0F, config.lamp_min_relative_contrast * inside))
@@ -539,8 +561,14 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
     result.relative_contrast = (inside - background) / std::max(inside, 1.0F);
     // Two contaminated sectors tolerate adjacent structure without admitting
     // a half-plane edge. Covariance separately rejects narrow colored lines.
-    if (directions < 6 || result.relative_contrast < config.lamp_min_relative_contrast)
+    if (directions < 6) {
+        result.rejection = LampAppearanceRejection::ShapeSupport;
         return result;
+    }
+    if (result.relative_contrast < config.lamp_min_relative_contrast) {
+        result.rejection = LampAppearanceRejection::ColorContrast;
+        return result;
+    }
     // Follow connected support beyond the scoring window. A line endpoint
     // and one lobe of a larger halo must not masquerade as separate lamps.
     const int side = 2 * outer + 1;
@@ -564,7 +592,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
             seed = index; seed_margin = margin;
         }
     }
-    if (seed < 0) return result;
+    if (seed < 0) {
+        result.rejection = LampAppearanceRejection::ColorContrast;
+        return result;
+    }
     std::vector<int> component; component.reserve(support.size()); component.push_back(seed);
     support[seed] = 0;
     int min_x = side, min_y = side, max_x = 0, max_y = 0;
@@ -575,7 +606,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
     double center_mass = 0, center_x = 0, center_y = 0;
     for (std::size_t next = 0; next < component.size(); ++next) {
         const int index = component[next], px = index % side, py = index / side;
-        if (px == 0 || py == 0 || px == side - 1 || py == side - 1) return result;
+        if (px == 0 || py == 0 || px == side - 1 || py == side - 1) {
+            result.rejection = LampAppearanceRejection::ShapeSupport;
+            return result;
+        }
         min_x = std::min(min_x, px); min_y = std::min(min_y, py);
         max_x = std::max(max_x, px); max_y = std::max(max_y, py);
         const int dx = px - outer, dy = py - outer;
@@ -613,8 +647,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
     // Relate both supporting pixels to this COMPLETE component's signal peak,
     // not the seed window: a small seed on the dark rim can omit its white core.
     if (component_strong_colored < 2 || strongest_color_green[1] < 0.5F * component_peak_green ||
-        component_colored / mass < config.lamp_min_color_fraction)
+        component_colored / mass < config.lamp_min_color_fraction) {
+        result.rejection = LampAppearanceRejection::ColorContrast;
         return result;
+    }
     // A blurred glyph can have a connected, almost elliptical halo while its
     // luminous body consists of separated strokes. Check the FULL component's
     // mid-brightness sections, including white cores, independently of hue.
@@ -663,8 +699,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
         const double delta = std::hypot(vx - vy, 2 * vxy);
         const double axis = std::sqrt((vx + vy + delta) /
             std::max(1.0e-6, vx + vy - delta));
-        if ((level < 2 && fill < config.lamp_min_core_fill) || axis > config.lamp_max_axis_ratio)
+        if ((level < 2 && fill < config.lamp_min_core_fill) || axis > config.lamp_max_axis_ratio) {
+            result.rejection = LampAppearanceRejection::ShapeSupport;
             return result;
+        }
     }
     const double mx = sx / mass, my = sy / mass;
     // Pixel-footprint variance makes the shape of small resolved patches
@@ -675,7 +713,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
     const double delta = std::hypot(xx - yy, 2 * xy);
     result.axis_ratio = static_cast<float>(std::sqrt((xx + yy + delta) /
         std::max(1.0e-6, xx + yy - delta)));
-    if (result.axis_ratio > config.lamp_max_axis_ratio) return result;
+    if (result.axis_ratio > config.lamp_max_axis_ratio) {
+        result.rejection = LampAppearanceRejection::ShapeSupport;
+        return result;
+    }
     // A resolved filled ellipse has squared Mahalanobis radius <=4 under
     // its own uniform-area covariance. Allow pixelization/segmentation error,
     // but reject the extended corners of a large flat rectangular surface.
@@ -687,7 +728,10 @@ LampAppearance lamp_appearance(const uint8_t *rgb, int width, int height,
             if ((yy * dx * dx - 2 * xy * dx * dy + xx * dy * dy) /
                 determinant > 4.5) ++outside_ellipse;
         }
-        if (outside_ellipse > 0.03 * mass) return result;
+        if (outside_ellipse > 0.03 * mass) {
+            result.rejection = LampAppearanceRejection::ShapeSupport;
+            return result;
+        }
     }
     result.shape = 1.0F / result.axis_ratio;
     result.center_x = cx + static_cast<float>(center_x / center_mass);
@@ -1524,6 +1568,19 @@ bool point_inside_capture_cone(float x,
     return std::hypot(angles[0], angles[1]) <= radius_rad;
 }
 
+GreenCandidateSource public_candidate_source(detail::CandidateSource source)
+{
+    switch (source) {
+    case detail::CandidateSource::Halo:
+        return GreenCandidateSource::Halo;
+    case detail::CandidateSource::SaturatedCore:
+        return GreenCandidateSource::SaturatedCore;
+    case detail::CandidateSource::NormalizedResponse:
+        return GreenCandidateSource::NormalizedResponse;
+    }
+    return GreenCandidateSource::Unknown;
+}
+
 }  // namespace
 
 struct GreenLightDetector::Candidate {
@@ -1566,6 +1623,7 @@ void GreenLightDetector::reset()
     classical_detection_count_ = 0;
     last_classical_detection_ran_ = false;
     last_classical_detection_ms_ = 0.0F;
+    last_diagnostics_ = GreenDetectorDiagnostics{};
 }
 
 const std::vector<GreenLightCandidateDebug> &GreenLightDetector::last_candidates() const
@@ -1678,6 +1736,13 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
 
     std::vector<Candidate> candidates;
     candidates.reserve(halo_blobs.size() + cores.size());
+    const auto finalize_diagnostics = [this, &candidates]() {
+        if (last_diagnostics_.seeds_examined == 0) {
+            ++last_diagnostics_.rejected_no_seed;
+        }
+        last_diagnostics_.candidates_accepted =
+            static_cast<uint32_t>(candidates.size());
+    };
     const float frame_area = static_cast<float>(image_width) * image_height;
     const bool acquiring = !tracker_.tracking_confirmed();
     const float initial_size_weight =
@@ -1692,16 +1757,19 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
                                center_prior_weight + initial_size_weight;
 
     for (auto &halo : halo_blobs) {
+        ++last_diagnostics_.seeds_examined;
         const int x = halo.x();
         const int y = halo.y();
         const int width = halo.w();
         const int height = halo.h();
         if (width <= 0 || height <= 0) {
+            ++last_diagnostics_.rejected_size;
             continue;
         }
 
         const float density = clamp01(halo.density());
         if (density < config_.min_density) {
+            ++last_diagnostics_.rejected_shape_support;
             continue;
         }
 
@@ -1722,6 +1790,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
                                          : 0.0F;
         if (green_dominance < config_.min_green_dominance ||
             local_contrast < config_.min_tracking_local_contrast) {
+            ++last_diagnostics_.rejected_color_contrast;
             continue;
         }
 
@@ -1732,6 +1801,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         const float apparent_size =
             std::sqrt(std::max(1.0F, static_cast<float>(width) * height));
         if (apparent_size < config_.min_halo_size_px) {
+            ++last_diagnostics_.rejected_size;
             continue;
         }
 
@@ -1828,6 +1898,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         observation.association_score = temporal_score;
         if (tracker_.tracking_confirmed() && tracker_.missed_frames() == 0 &&
             !tracker_.passes_association_gate(observation)) {
+            ++last_diagnostics_.rejected_association;
             continue;
         }
         // Bright structures immediately behind a green lamp can make the
@@ -1841,6 +1912,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
             temporal_score >= config_.contrast_relax_min_association;
         if (local_contrast < config_.min_local_contrast &&
             !contrast_relaxation_allowed) {
+            ++last_diagnostics_.rejected_color_contrast;
             continue;
         }
 
@@ -1857,6 +1929,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
 
         Candidate candidate;
         candidate.observation = observation;
+        candidate.debug.source = public_candidate_source(observation.source);
         candidate.debug.center_x = center_x;
         candidate.debug.center_y = center_y;
         candidate.debug.bbox_x = x;
@@ -2061,6 +2134,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         std::vector<ScalePeak> accepted_peaks;
         accepted_peaks.reserve(config_.max_green_candidates);
         for (const auto &peak : peaks) {
+            ++last_diagnostics_.seeds_examined;
             bool overlaps_existing = false;
             for (const auto &candidate : candidates) {
                 const float dx = peak.x - candidate.observation.center_x;
@@ -2085,6 +2159,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
                 }
             }
             if (overlaps_existing) {
+                ++last_diagnostics_.rejected_shape_support;
                 continue;
             }
 
@@ -2092,7 +2167,22 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
             if (config_.enable_lamp_appearance) {
                 appearance = lamp_appearance(rgb, image_width, image_height,
                     peak.x, peak.y, peak.diameter, config_);
-                if (!appearance.valid) continue;
+                if (!appearance.valid) {
+                    switch (appearance.rejection) {
+                    case LampAppearanceRejection::Size:
+                        ++last_diagnostics_.rejected_size;
+                        break;
+                    case LampAppearanceRejection::ColorContrast:
+                        ++last_diagnostics_.rejected_color_contrast;
+                        break;
+                    case LampAppearanceRejection::ShapeSupport:
+                        ++last_diagnostics_.rejected_shape_support;
+                        break;
+                    case LampAppearanceRejection::None:
+                        break;
+                    }
+                    continue;
+                }
             }
 
             const int radius = std::max(1, peak.diameter / 2);
@@ -2147,6 +2237,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
 
             Candidate candidate;
             candidate.observation = observation;
+            candidate.debug.source = public_candidate_source(observation.source);
             candidate.debug.center_x = center_x;
             candidate.debug.center_y = center_y;
             candidate.debug.bbox_x = observation.bbox_x;
@@ -2184,6 +2275,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
             static_cast<std::size_t>(config_.max_green_candidates)) {
             candidates.resize(config_.max_green_candidates);
         }
+        finalize_diagnostics();
         return candidates;
     }
     const float core_size_weight = config_.weight_core_size;
@@ -2199,14 +2291,17 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
     // When legacy LAB candidates are disabled, saturated cores come from an
     // RGB brightness scan within search_region, bounded by the ROI and stride.
     for (const auto &core : cores) {
+        ++last_diagnostics_.seeds_examined;
         const int width = core.w;
         const int height = core.h;
         if (width <= 0 || height <= 0) {
+            ++last_diagnostics_.rejected_size;
             continue;
         }
 
         const float density = clamp01(core.density);
         if (density < config_.min_density) {
+            ++last_diagnostics_.rejected_shape_support;
             continue;
         }
 
@@ -2236,6 +2331,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
             ring_green_dominance <
                 config_.min_core_ring_green_dominance ||
             ring_green_fraction < config_.min_core_ring_green_fraction) {
+            ++last_diagnostics_.rejected_color_contrast;
             continue;
         }
 
@@ -2248,6 +2344,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         const float apparent_size =
             std::sqrt(std::max(1.0F, static_cast<float>(width) * height));
         if (apparent_size < config_.min_core_size_px) {
+            ++last_diagnostics_.rejected_size;
             continue;
         }
         const float aspect_score = static_cast<float>(std::min(width, height)) /
@@ -2298,6 +2395,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         observation.association_score = temporal_score;
         if (tracker_.tracking_confirmed() && tracker_.missed_frames() == 0 &&
             !tracker_.passes_association_gate(observation)) {
+            ++last_diagnostics_.rejected_association;
             continue;
         }
 
@@ -2314,6 +2412,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
 
         Candidate candidate;
         candidate.observation = observation;
+        candidate.debug.source = public_candidate_source(observation.source);
         candidate.debug.center_x = center_x;
         candidate.debug.center_y = center_y;
         candidate.debug.bbox_x = core.x;
@@ -2346,6 +2445,7 @@ GreenLightDetector::collect_candidates(maix::image::Image &frame)
         candidates.resize(config_.max_green_candidates);
     }
 
+    finalize_diagnostics();
     return candidates;
 }
 
@@ -2525,6 +2625,9 @@ GreenLightDetection GreenLightDetector::process_green(
     last_classical_detection_ran_ = run_classical_detection;
     last_classical_detection_ms_ = 0.0F;
     if (!run_classical_detection) {
+        last_diagnostics_ = GreenDetectorDiagnostics{};
+        last_diagnostics_.source_frame = current_frame;
+        last_diagnostics_.detection_ran = false;
         // This is an intentional scheduler coast, not an observation failure.
         // Preserve candidates for the NPU slot and do not consume the miss
         // budget used by the REACQUIRE state machine.
@@ -2534,6 +2637,9 @@ GreenLightDetection GreenLightDetector::process_green(
 
     const auto detection_started = std::chrono::steady_clock::now();
     ++classical_detection_count_;
+    last_diagnostics_ = GreenDetectorDiagnostics{};
+    last_diagnostics_.source_frame = current_frame;
+    last_diagnostics_.detection_ran = true;
     std::vector<Candidate> candidates;
     if (region_active_) {
         auto local_config = config_;
@@ -2548,7 +2654,9 @@ GreenLightDetection GreenLightDetector::process_green(
         // to the persistent detector. Leaving this at zero forced a full ROI
         // search on every frame and disabled the configured tracking window.
         local.classical_detection_count_ = classical_detection_count_;
+        local.last_diagnostics_ = last_diagnostics_;
         candidates = local.collect_candidates(frame);
+        last_diagnostics_ = local.last_diagnostics_;
         for (auto &c : candidates) {
             c.observation.center_x += region_.x; c.observation.center_y += region_.y;
             c.observation.bbox_x += region_.x; c.observation.bbox_y += region_.y;
@@ -2573,6 +2681,11 @@ GreenLightDetection GreenLightDetector::process_green(
     float best_score = minimum_score;
     for (std::size_t index = 0; index < candidates.size(); ++index) {
         if (!candidates[index].debug.inside_capture_cone) {
+            ++last_diagnostics_.rejected_capture_cone;
+            continue;
+        }
+        if (candidates[index].observation.score < minimum_score) {
+            ++last_diagnostics_.rejected_score;
             continue;
         }
         if (candidates[index].observation.score >= best_score) {
@@ -2598,6 +2711,9 @@ GreenLightDetection GreenLightDetector::process_green(
         result = tracker_.update(&candidates[selected_index].observation,
                                  timestamp_us,
                                  config_.camera_model);
+        if (!result.predicted && result.state != TrackState::Tracking) {
+            ++last_diagnostics_.rejected_confirmation;
+        }
     }
     const auto detection_finished = std::chrono::steady_clock::now();
     last_classical_detection_ms_ = static_cast<float>(

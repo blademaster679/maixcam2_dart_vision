@@ -23,11 +23,13 @@ void write_target_estimate_json(
     std::ostream &output,
     const TargetEstimate &target,
     const std::vector<GreenLightCandidateDebug> *candidates = nullptr,
-    const std::string &extra_fields = {});
+    const std::string &extra_fields = {},
+    const GreenDetectorDiagnostics *diagnostics = nullptr);
 
 std::string target_estimate_json(
     const TargetEstimate &target,
     const std::vector<GreenLightCandidateDebug> *candidates = nullptr,
-    const std::string &extra_fields = {});
+    const std::string &extra_fields = {},
+    const GreenDetectorDiagnostics *diagnostics = nullptr);
 
 }  // namespace dart
