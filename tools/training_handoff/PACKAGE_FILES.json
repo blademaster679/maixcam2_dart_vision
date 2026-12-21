@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "sha256": {
+    "AGENTS.md": "96fcb839bfa73a7153a023681801bdc1aa8d26f13292fbb5ded8a39f558c645c",
+    "HANDOFF.json": "784baeaff8b7dfa508bbc4b0523fcd5dd74e8819c281fcecfe247f6f4964e4e6",
+    "MODEL_CONTRACT.md": "1de1f53be7cb259dead0853c0750a5de46643a297c2e1ee722037cc678916635",
+    "README_zh.md": "3d2611a023840e08e574e6b24cc1485f4acabb4005a21dee0ea5fb52ef0e4f58",
+    "START_AGENT.md": "57e0bdc180d9c6806457f63cff838abb97e9212b293ca85bc00b45b4411a40e5",
+    "VALIDATION.md": "1a055b0424406e18e87780c61c1931763a089cc5dbd9d0ab6c5236e31666a462",
+    "annotation.html": "926fa7cd0ad672d052b53c8f5f3e099cda3a647d103b9c84c8e5112e2632b65d",
+    "build_bundle.py": "af83ea94e13ad2d24016738758c9156d7cc447741b8fe4cd949c873f61c7c00d",
+    "configs/common.json": "5007f08038937ae684d7955528efc71b538911142d34aba76b8d0197d68a3533",
+    "configs/stage1.json": "b8596e24b36284b0c157255424eeab2593bcac8865d6834892325929b73aa020",
+    "configs/stage2.json": "f6de09c2324513cd50d618552917cbcf949a523bfbef895731bf3b3b2dc67780",
+    "kit.py": "773d93dd4d50799b151f39a7cd5f572f072d2a42d854eab1a1da5f5981474db6",
+    "metadata/catalog.json": "66d66547bfdb2b285fa526be353036c18800fca08e2771f55b804a9f84761e69",
+    "metadata/frame_schedule.json": "512001015050149f744e8a65d6275afc8c148d3f9de849c1bd396ed5cb003493",
+    "requirements-prep.txt": "a2c3331c309f770ef4fede02ebc65a87f4c15d17a463faed6209ed5654e3b3b5",
+    "requirements-train.txt": "7dcfec4fd9a8095a91508763d2ab4bd5e45930dfd66c110a7453068f9da8b001",
+    "tests/test_workflow.py": "d43aefddf21f964d17c9fde7e01187725c3b342089dfa032fc7ea4769a5f99e6",
+    "verify_package.py": "acaefa034c7b8075469b7f2ba4ddfa197eacc3a539e3774a2c3ff03097e49190"
+  }
+}
