@@ -158,6 +158,16 @@ HighFpsGreenFrame HighFpsGreen::process(const Nv21View &view, const FrameMetadat
         result.traditional_size = candidate.apparent_size;
         break;
     }
+    const int candidate_diagnostics_interval = config_.debug.json_log_every_n_frames;
+    if (config_.debug.log_candidates && candidate_diagnostics_interval > 0 &&
+        source.sequence % static_cast<uint64_t>(candidate_diagnostics_interval) == 0) {
+        result.candidate_diagnostics_sampled = true;
+        result.detector_diagnostics = detector_.last_diagnostics();
+        result.detector_diagnostics.source_frame = source.sequence;
+        if (result.detector_diagnostics.detection_ran) {
+            result.candidate_diagnostics = detector_.last_candidates();
+        }
+    }
     if(config_.npu.independent_position)
         position_.add_frame(source.sequence,source.received_us,result.traditional_measurement,result.traditional_size);
 
@@ -263,6 +273,11 @@ void write_highfps_green_frame_json(std::ostream &out, const HighFpsGreenFrame &
         << ",\"model_crop_reused\":" << f.model_crop_reused
         << ",\"search_ms\":" << f.search_ms << ",\"convert_ms\":" << f.convert_ms
         << ",\"detection_ms\":" << f.detection_ms << ",\"target\":";
-    write_target_estimate_json(out,f.target);out << '}';
+    if (f.candidate_diagnostics_sampled)
+        write_target_estimate_json(out, f.target, &f.candidate_diagnostics, {},
+                                   &f.detector_diagnostics);
+    else
+        write_target_estimate_json(out, f.target);
+    out << '}';
 }
 } // namespace dart

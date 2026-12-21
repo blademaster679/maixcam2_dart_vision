@@ -195,7 +195,30 @@ void stamp_pixel_measurement_source(TargetEstimate &target, uint64_t sequence,
 void set_pixel_measurement_covariance(TargetEstimate &target,
     const std::array<float,4> &covariance_px2, const std::string &model_source);
 
+enum class GreenCandidateSource : uint8_t {
+    Unknown,
+    Halo,
+    SaturatedCore,
+    NormalizedResponse,
+};
+
+struct GreenDetectorDiagnostics {
+    uint64_t source_frame = 0;
+    bool detection_ran = false;
+    uint32_t seeds_examined = 0;
+    uint32_t candidates_accepted = 0;
+    uint32_t rejected_no_seed = 0;
+    uint32_t rejected_size = 0;
+    uint32_t rejected_color_contrast = 0;
+    uint32_t rejected_shape_support = 0;
+    uint32_t rejected_score = 0;
+    uint32_t rejected_capture_cone = 0;
+    uint32_t rejected_association = 0;
+    uint32_t rejected_confirmation = 0;
+};
+
 struct GreenLightCandidateDebug {
+    GreenCandidateSource source = GreenCandidateSource::Unknown;
     float center_x = 0.0F;
     float center_y = 0.0F;
     int bbox_x = 0;
@@ -592,6 +615,9 @@ public:
                                   const MotionPrior *motion_prior = nullptr);
     void reset();
     const std::vector<GreenLightCandidateDebug> &last_candidates() const;
+    const GreenDetectorDiagnostics &last_diagnostics() const {
+        return last_diagnostics_;
+    }
 
     // Current RGB-frame candidates only. Uses a fresh local collector, without
     // advancing or consulting this instance's tracker, candidate hypotheses,
@@ -624,6 +650,7 @@ private:
     detail::TemporalTracker tracker_;
     std::shared_ptr<TargetPoseValidator> pose_validator_;
     std::vector<GreenLightCandidateDebug> last_candidates_;
+    GreenDetectorDiagnostics last_diagnostics_{};
     std::array<CandidateHypothesis, 3> candidate_hypotheses_{};
 
     uint64_t last_model_timestamp_us_ = 0;

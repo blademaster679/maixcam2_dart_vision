@@ -32,6 +32,9 @@ struct HighFpsGreenFrame {
     bool model_crop_reused = false;
     float search_ms = 0, convert_ms = 0, detection_ms = 0;
     uint64_t generation = 0;
+    bool candidate_diagnostics_sampled = false;
+    GreenDetectorDiagnostics detector_diagnostics;
+    std::vector<GreenLightCandidateDebug> candidate_diagnostics;
     std::vector<NativeModelEvent> model_results;
 };
 void write_native_model_event_json(std::ostream &, const NativeModelEvent &);
