@@ -182,10 +182,6 @@ void validate(const ApplicationConfig &config)
     if (config.detector.sample_grid <= 0 || config.detector.ring_margin_px < 0) {
         throw std::runtime_error("sampling settings are invalid");
     }
-    if (config.detector.saturated_core_scan_stride_px < 1 ||
-        config.detector.saturated_core_scan_stride_px > 8) {
-        throw std::runtime_error("saturated core scan stride must be in [1, 8] pixels");
-    }
     if (config.detector.max_green_candidates <= 0 ||
         config.detector.classical_interval_frames <= 0 ||
         config.detector.multiscale_downsample <= 0 ||
