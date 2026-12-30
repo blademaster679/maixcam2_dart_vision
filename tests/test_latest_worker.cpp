@@ -1,7 +1,4 @@
 #include "dart/latest_worker.hpp"
-#ifdef NDEBUG
-#undef NDEBUG
-#endif
 #include <cassert>
 #include <future>
 #include <stdexcept>

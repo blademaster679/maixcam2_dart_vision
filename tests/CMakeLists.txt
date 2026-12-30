@@ -3,6 +3,9 @@ project(dart_green_detector_host_tests LANGUAGES CXX)
 
 enable_testing()
 
+# Several tests do their work inside assert(); keep it active in Release builds.
+add_compile_options(-UNDEBUG)
+
 set(HOST_SOURCE_DIR "${CMAKE_CURRENT_BINARY_DIR}/host_sources")
 file(MAKE_DIRECTORY "${HOST_SOURCE_DIR}")
 configure_file(../main/src/config.cpp "${HOST_SOURCE_DIR}/config.cpp" COPYONLY)

@@ -63,7 +63,7 @@ cmake --build /tmp/green-host-check -j 4
 ctest --test-dir /tmp/green-host-check --output-on-failure
 ```
 
-默认15项测试覆盖候选、ROI、模型任务、位置融合、像素观测、预测和日志等行为。可选VIN ABI测试需要指定匹配SDK头文件。冻结基线还可执行 `python3 tools/check_v1_baseline.py --require-model`；模型二进制需按 `models/runtime/V6_SHA256.json` 单独准备。
+默认23项测试覆盖候选、ROI、模型任务、位置融合、像素观测、预测和日志等行为。可选VIN ABI测试需要指定匹配SDK头文件。冻结基线还可执行 `python3 tools/check_v1_baseline.py --require-model`；模型二进制需按 `models/runtime/V6_SHA256.json` 单独准备。
 
 独立ARM回放程序重新编译当前业务源码；输出目录必须不存在：
 
