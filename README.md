@@ -2,11 +2,13 @@
 
 > **项目性质**：本项目是学生队伍参加 RoboMaster 机甲大师赛的参赛作品，研制对象是比赛中的飞镖系统（飞镖与飞镖发射架），仅用于赛事备赛、训练和教学。文中的“目标”指比赛场地上的绿色引导灯及其所在的检测面板，“发射”指飞镖从发射架释放，“命中”指飞镖触碰检测面板，或识别算法正确检出绿灯。
 
-当前稳定对照基线为 **首次 ROI 覆盖修复前的 V1 + V6 模型**，包含传统视觉候选、模型中心、目标选择、跟踪及融合。仅识别绿灯，两侧灯条检测、装甲配对及装甲瞄点切换已移除。配置为 `green_detector_full180_competition.conf`，用于独立高帧率入口。源码、配置和模型契约随 Git 保存。[基线说明](docs/V1_BASELINE.md)、[源码与配置哈希](config/baselines/v1.json)
+基线说明和配置清单将所选稳定对照定义为 **首次 ROI 覆盖修复前的 V1 + V6 模型**（含记录的源观测接口适配）；其功能描述为仅识别绿灯，配置为 `green_detector_full180_competition.conf`，用于独立高帧率入口。源码、配置和模型契约随 Git 保存。[基线说明](docs/V1_BASELINE.md)、[源码与配置哈希](config/baselines/v1.json)
 
-算法源码按 2026-11-18 首次 ROI 覆盖修复的 `before_sources.zip` 及其原始哈希恢复。ROI 覆盖修复版完整存放在本地 `artifacts/archive/v1_roi_coverage_7441d06_local.zip`，本地分支为 `archive/v1-roi-coverage-7441d06`。V2 RGB 候选复排及其他试验继续由本地归档保存。
+当前工作树与所选基线契约不符。本次说明修订前核对时，`main` 位于 `1d010fb` 且工作树干净；`python3 tools/check_v1_baseline.py` 显示 27 项源码中 12 项 SHA 不符，另有 `config/green_detector_full180_competition.conf` 配置 SHA 不符；清单所列两项测试源码哈希匹配。具体算法版本尚未确认；不据此宣告 ROI 覆盖修复版已替代修复前版本，反之亦然。
 
-当前主线包含 `a4137e7` 的按帧调度、源帧去重和独立像素观测接口，以及 `c81456a` 的无状态 RGB 候选接口。基线清单记录当前稳定源码和接口适配后的哈希。接口含义和验证范围见[像素观测说明](docs/PIXEL_MEASUREMENT_INTERFACE.md)。
+V1 基线的算法来源记录为 2026-11-18 首次 ROI 覆盖修复中的 `before_sources.zip` 及其原始哈希。对应快照已在 D 盘定位：`D:/Developer/RoboMaster/仿真/flight/飞行器仿真_最新工作与历史报告_20261212/备份信息/交付包差异/043/green_roi_coverage_fix_20261118/before_sources.zip`；`config/baselines/v1.json` 的 8 个 `snapshot_files_sha256` 成员哈希逐一吻合。此处只确认修复前源快照，不代表 ROI 修复版完整归档或当前工作树身份。完整 ROI 修复版归档、其本地分支以及 V2 试验的其他归档位置尚未定位。
+
+文档曾将 `a4137e7`、`c81456a` 列为接口来源提交；当前非浅克隆仓库无法解析这两个对象，暂不据此断言当前 `main` 包含它们。接口含义和验证范围见[像素观测说明](docs/PIXEL_MEASUREMENT_INTERFACE.md)。
 
 实际使用目标是 **2500μs、LCG、1x**，3000μs及其他曝光用于回归。比赛中不包含实验室的疏散标识和门上绿色标识，不为这两类干扰增加模型分类分支或复杂过滤。带HUD的比赛录像仅作场景参考。
 
