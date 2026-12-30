@@ -431,6 +431,43 @@ void test_saturated_core_without_legacy_lab()
           "scanned white core is marked as a saturated-core candidate");
 }
 
+void test_saturated_core_candidates_are_not_truncated()
+{
+    constexpr int columns = 8;
+    constexpr int rows = 5;
+    constexpr int expected_candidates = columns * rows;
+
+    auto config = saturated_core_test_config();
+    config.max_green_candidates = expected_candidates;
+    config.sample_grid = 1;
+    config.ring_margin_px = 5;
+
+    maix::image::Image image(240, 160);
+    image.fill_rect(0, 0, 240, 160, 20, 20, 20);
+    for (int row = 0; row < rows; ++row) {
+        for (int column = 0; column < columns; ++column) {
+            const int x = 8 + column * 28;
+            const int y = 8 + row * 28;
+            image.fill_rect(x, y, 20, 20, 0, 255, 0);
+            image.fill_rect(x + 6, y + 6, 8, 8, 255, 255, 255);
+        }
+    }
+    image.set_blobs({}, {});
+
+    dart::GreenLightDetector detector(config);
+    detector.process(image, 1000000);
+
+    bool all_candidates_are_saturated_cores = true;
+    for (const auto &candidate : detector.last_candidates()) {
+        all_candidates_are_saturated_cores =
+            all_candidates_are_saturated_cores && candidate.saturated_core;
+    }
+    check(detector.last_candidates().size() ==
+                  static_cast<std::size_t>(expected_candidates) &&
+              all_candidates_are_saturated_cores,
+          "all 40 saturated-core candidates are retained");
+}
+
 void test_isolated_white_spot_is_not_green_lamp()
 {
     const auto config = saturated_core_test_config();
@@ -1189,6 +1226,7 @@ int main()
     test_tracking_only_contrast_relaxation();
     test_saturated_core_with_green_ring();
     test_saturated_core_without_legacy_lab();
+    test_saturated_core_candidates_are_not_truncated();
     test_isolated_white_spot_is_not_green_lamp();
     test_legacy_off_and_saturated_off_has_no_core_candidates();
     test_normalized_multiscale_and_capture_cone();

@@ -208,17 +208,6 @@ std::vector<CoreBlob> collect_saturated_core_blobs(
         }
     }
 
-    constexpr std::size_t kMaxComponents = 32;
-    if (components.size() > kMaxComponents) {
-        std::partial_sort(
-            components.begin(), components.begin() + kMaxComponents,
-            components.end(),
-            [](const Component &left, const Component &right) {
-                return left.grid_count > right.grid_count;
-            });
-        components.resize(kMaxComponents);
-    }
-
     std::vector<CoreBlob> cores;
     cores.reserve(components.size());
     for (const auto &component : components) {

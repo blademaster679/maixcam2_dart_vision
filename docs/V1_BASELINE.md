@@ -2,6 +2,12 @@
 
 当前主线采用 **首次 ROI 覆盖修复前的 V1 + V6 模型**，并包含已适配的源帧调度、像素观测和无状态 RGB 候选接口。
 
+<!-- 更正开始 2026-12-26 -->
+原文：当前主线采用首次 ROI 覆盖修复前的 V1 + V6 模型，并包含已适配的源帧调度、像素观测和无状态 RGB 候选接口。
+更正：本页记录的是所选基线的定义，不是当前工作树已与它匹配的证明。本次说明修订前核对时，当前仓库 `main` 位于 `1d010fb`、工作树干净；`python3 tools/check_v1_baseline.py` 显示 27 项源码中 12 项 SHA 不符，另有 `config/green_detector_full180_competition.conf` 配置 SHA 不符，清单所列两项测试源码哈希匹配。该检查只说明当前检出内容不匹配清单，不判定是哪一完整算法版本，也不能证明 ROI 覆盖修复版已取代修复前版本。D 盘 `D:/Developer/RoboMaster/仿真/flight/飞行器仿真_最新工作与历史报告_20261212/备份信息/交付包差异/043/green_roi_coverage_fix_20261118/before_sources.zip` 与清单中 8 个修复前快照成员哈希全匹配；它只定位修复前源码快照，不是完整 ROI 修复版归档。完整归档、旧分支和 V2 工作区归档仍未在当前工作树/Git 对象中定位。
+证据：`config/baselines/v1.json`；`tools/check_v1_baseline.py:27-52`；D 盘 `D:/Developer/RoboMaster/仿真/flight/飞行器仿真_最新工作与历史报告_20261212/备份信息/交付包差异/043/green_roi_coverage_fix_20261118/before_sources.zip`（8/8 成员哈希匹配）；`README.md:5-9`。
+<!-- 更正结束 -->
+
 算法回退依据是 2026-11-18 首次 ROI 覆盖修复交付中的 `before_sources.zip`。修复前的 8 文件哈希已核对，ROI 算法恢复对应源码，后续观测接口独立保留。原始包位于本地 `artifacts/archive/green_roi_coverage_fix_20261118.zip`，相关修复前板端构建 SHA256 为 `bdc71a29bec3060bd1ece3d1af4b8ab57c6981a725512d0c319803984fdc9187`。
 
 原 ROI 覆盖修复版及其两个接口适配对应提交 `7441d06`，完整源码归档在本地 `artifacts/archive/v1_roi_coverage_7441d06_local.zip`。本地分支 `archive/v1-roi-coverage-7441d06` 保存该版本的提交历史。V2 工作区快照继续保存在本地 `artifacts/archive/git_workspace_before_v1_20261119.zip`。
